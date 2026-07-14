@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Belajar Interaktif — Backend Food Store dengan Laravel & Filament</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   1. DESIGN TOKENS
+   ============================================================ */
+:root{
+  --navy:#132540;
+  --navy-2:#1B3A5C;
+  --navy-soft:#EAF0F7;
+  --teal:#0E8F82;
+  --teal-soft:#E3F5F2;
+  --amber:#E7A427;
+  --amber-soft:#FCF1DC;
+  --rose:#C1495B;
+  --rose-soft:#FBEAEC;
+  --purple:#6C5CE7;
+  --purple-soft:#EEEBFD;
+  --bg:#F5F6F9;
+  --card:#FFFFFF;
+  --text:#1B2331;
+  --text-soft:#5B6579;
+  --line:#E2E6ED;
+  --ok:#1E9E63;
+  --ok-soft:#E4F7ED;
+  --font-display:'Plus Jakarta Sans',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.65;font-size:15.5px}
+h1,h2,h3,h4{font-family:var(--font-display)}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none !important}
+
+/* ============================================================
+   2. COVER
+   ============================================================ */
+#cover{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 15% 20%, #1B3A5C 0%, var(--navy) 55%, #0C1A2E 100%);
+  padding:2.5rem 1.5rem;
+}
+.cover-card{max-width:780px;width:100%;color:#fff;text-align:center}
+.cover-eyebrow{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:1rem}
+.cover-card h1{font-size:clamp(1.5rem,4vw,2.35rem);font-weight:800;line-height:1.3;margin-bottom:1rem}
+.cover-card p.lead{color:#C6D3E3;max-width:620px;margin:0 auto 1.6rem;font-size:1rem}
+.cover-meta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.8rem}
+.cover-meta .item{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.7rem 1.1rem;font-size:.85rem;min-width:140px}
+.cover-meta .item b{display:block;color:var(--amber);font-size:1.05rem;margin-bottom:.2rem}
+.cover-goals{text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);padding:1.3rem 1.5rem;margin-bottom:1.4rem}
+.cover-goals h3{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-bottom:.7rem}
+.cover-goals ul{list-style:none}
+.cover-goals li{display:flex;gap:.6rem;font-size:.9rem;color:#E4EAF2;margin-bottom:.55rem;align-items:flex-start}
+.cover-goals li:last-child{margin-bottom:0}
+.cover-goals li::before{content:"✓";color:var(--teal);font-weight:700;flex-shrink:0}
+.cover-note{font-size:.78rem;color:#9DB2C9;margin-bottom:1.6rem;max-width:560px;margin-left:auto;margin-right:auto}
+.btn-start{background:var(--amber);color:#2A1C00;border:none;border-radius:50px;padding:.95rem 2.4rem;font-weight:700;font-size:1rem;font-family:var(--font-display);transition:transform .15s, box-shadow .15s;box-shadow:0 8px 20px rgba(231,164,39,.25)}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(231,164,39,.35)}
+
+/* ============================================================
+   3. APP SHELL
+   ============================================================ */
+#app{display:none;min-height:100vh}
+#app.active{display:grid;grid-template-columns:280px 1fr}
+.sidebar{background:var(--navy);color:#fff;padding:1.5rem 1rem 2rem;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-title{font-family:var(--font-display);font-size:.98rem;font-weight:700;margin-bottom:.2rem}
+.sidebar-sub{font-size:.7rem;color:#9DB2C9;margin-bottom:1rem}
+.progress-wrap{margin-bottom:1.2rem}
+.progress-label{font-size:.7rem;color:#9DB2C9;display:flex;justify-content:space-between;margin-bottom:.35rem}
+.progress-bar{height:8px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));width:0%;transition:width .3s}
+
+nav.steps .group-label{font-size:.64rem;letter-spacing:.07em;text-transform:uppercase;color:var(--amber);opacity:.85;margin:.9rem 0 .35rem .4rem;font-weight:700}
+nav.steps .group-label:first-child{margin-top:0}
+nav.steps a{display:flex;gap:.5rem;align-items:center;color:#D7E1EC;text-decoration:none;font-size:.78rem;padding:.42rem .55rem;border-radius:8px;margin-bottom:.1rem;border-left:3px solid transparent;transition:background .15s}
+nav.steps a:hover{background:rgba(255,255,255,.06)}
+nav.steps a.active{background:rgba(255,255,255,.1);border-left-color:var(--amber);color:#fff;font-weight:600}
+nav.steps a .snum{width:1.45rem;height:1.45rem;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.66rem;flex-shrink:0}
+nav.steps a.done .snum{background:var(--ok);color:#fff}
+nav.steps a.active .snum{background:var(--amber);color:#2A1C00}
+.sidebar-toggle{display:none}
+
+/* ============================================================
+   4. KONTEN UTAMA
+   ============================================================ */
+main{padding:2.2rem 2.5rem 4rem;max-width:900px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;font-size:.8rem;color:var(--text-soft);flex-wrap:wrap;gap:.4rem}
+section.step{display:none;animation:fadeIn .25s ease}
+section.step.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.crumb{font-size:.75rem;color:var(--text-soft);margin-bottom:.5rem;letter-spacing:.03em}
+.step h2{font-size:1.45rem;font-weight:800;margin-bottom:1rem;display:flex;gap:.7rem;align-items:center}
+.step h2 .badge{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--navy);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;font-family:var(--font-display)}
+.goal-box{background:var(--teal-soft);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;padding:.8rem 1.1rem;margin-bottom:1.3rem;font-size:.9rem}
+.goal-box b{color:var(--navy)}
+
+h3.sub{font-size:1rem;font-weight:700;margin:1.3rem 0 .65rem;color:var(--navy)}
+p{margin-bottom:.7rem}
+ol.steps-list,ul.plain-list{margin:.5rem 0 .8rem 1.2rem}
+ol.steps-list li,ul.plain-list li{margin-bottom:.35rem;font-size:.92rem}
+
+.analogy{background:var(--amber-soft);border:1px solid #EFD9A8;border-radius:10px;padding:.9rem 1.1rem;margin:.9rem 0;font-size:.9rem}
+.analogy .lab{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:#9B6E13;font-weight:700;margin-bottom:.4rem}
+
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.9rem 0}
+.mini-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem .95rem}
+.mini-card .mt{font-weight:700;font-size:.86rem;color:var(--navy);margin-bottom:.25rem}
+.mini-card .ms{font-size:.82rem;color:var(--text-soft)}
+
+.codebox{font-family:ui-monospace,Consolas,monospace;font-size:.76rem;background:#101B2C;color:#E8EDF5;border-radius:8px;padding:.8rem 1rem;margin:.8rem 0;line-height:1.8;overflow-x:auto}
+.codebox .c1{color:#6FDDBE}
+.codebox .c2{color:#7FB8F0}
+.codebox .c3{color:#F0919B}
+
+.flow{margin:1rem 0;display:flex;flex-direction:column;align-items:stretch}
+.flow .fs{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6rem .9rem;font-size:.84rem;text-align:center}
+.flow .fs.hi{background:var(--ok-soft);border-color:#B7E4CB;font-weight:600}
+.flow .fs.danger{background:var(--rose-soft);border-color:#EFC1C8}
+.flow .fs.purple{background:var(--purple-soft);border-color:#D2CBF7}
+.flow .fa{text-align:center;font-size:.76rem;color:var(--text-soft);padding:.25rem 0}
+
+.tip-box{background:var(--navy-soft);border-radius:10px;padding:.8rem 1.1rem;margin:.9rem 0;font-size:.86rem}
+.tip-box .lab{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-2);font-weight:700;margin-bottom:.3rem}
+.tip-box.warn{background:var(--rose-soft)}
+.tip-box.warn .lab{color:#8A2E3B}
+
+.step-nav{display:flex;justify-content:space-between;margin-top:2rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+.nav-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:.65rem 1.2rem;font-size:.85rem;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:.4rem}
+.nav-btn:hover{border-color:var(--navy)}
+.nav-btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nav-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ============================================================
+   5. AKTIVITAS INTERAKTIF (MATCHING GAME)
+   ============================================================ */
+.match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin:1.3rem 0}
+.match-col h4{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-soft);margin-bottom:.7rem}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:.6rem .85rem;margin-bottom:.55rem;font-size:.84rem;font-weight:600;color:var(--navy);transition:all .15s}
+.chip.term{cursor:pointer}
+.chip.term:hover{border-color:var(--teal)}
+.chip.term.selected{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 3px rgba(14,143,130,.15)}
+.chip.term.locked{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);cursor:default}
+.chip.target{cursor:pointer;font-weight:500;font-size:.82rem}
+.chip.target:hover{border-color:var(--amber)}
+.chip.target.locked{background:var(--ok-soft);border-color:var(--ok);cursor:default}
+.chip.target.shake{animation:shake .35s;border-color:var(--rose);background:var(--rose-soft)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.match-status{margin-top:1rem;font-size:.87rem;font-weight:600;color:var(--navy);background:var(--navy-soft);border-radius:10px;padding:.7rem 1rem}
+.btn-reset{margin-top:.8rem;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:.5rem 1rem;font-size:.8rem;font-weight:600;color:var(--text-soft)}
+
+/* ============================================================
+   6. KUIS EVALUASI
+   ============================================================ */
+.quiz-score-bar{position:sticky;top:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem 1rem;margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center;font-size:.84rem;font-weight:600;z-index:5;flex-wrap:wrap;gap:.4rem}
+.quiz-score-bar .score-val{color:var(--teal);font-size:1rem}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;margin-bottom:1rem}
+.qcard .qnum{font-size:.7rem;color:var(--text-soft);font-weight:700;margin-bottom:.3rem}
+.qcard .qtext{font-weight:700;font-size:.93rem;margin-bottom:.8rem;color:var(--navy)}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:.6rem .8rem;margin-bottom:.5rem;font-size:.85rem;color:var(--text)}
+.opt:hover:not(.locked-opt){border-color:var(--teal)}
+.opt.correct-opt{background:var(--ok-soft);border-color:var(--ok);color:#146A3E;font-weight:600}
+.opt.wrong-opt{background:var(--rose-soft);border-color:var(--rose);color:#8A2E3B;font-weight:600}
+.opt.locked-opt{cursor:default}
+.qexplain{font-size:.82rem;background:var(--navy-soft);border-radius:8px;padding:.65rem .8rem;margin-top:.5rem;color:var(--navy-2);display:none}
+.qexplain.show{display:block}
+.result-box{text-align:center;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border-radius:var(--radius);padding:2rem 1.5rem;margin-top:1rem;display:none}
+.result-box.show{display:block}
+.result-box .rscore{font-size:2.4rem;font-weight:800;font-family:var(--font-display);color:var(--amber)}
+.result-box p{color:#D7E1EC;max-width:480px;margin:.6rem auto 0}
+
+/* ============================================================
+   7. RINGKASAN
+   ============================================================ */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:1.2rem 0}
+.summary-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem;text-align:center}
+.summary-card .snum{font-size:1.4rem;font-weight:800;color:var(--teal);font-family:var(--font-display)}
+.summary-card .slab{font-size:.74rem;color:var(--text-soft);margin-top:.2rem}
+.next-steps{list-style:none;margin-top:1rem}
+.next-steps li{display:flex;gap:.6rem;padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.9rem;align-items:flex-start}
+.next-steps li:last-child{border-bottom:none}
+.next-steps li::before{content:"→";color:var(--amber);font-weight:800;flex-shrink:0}
+
+/* ============================================================
+   8. GLOSSARY & TROUBLESHOOTING
+   ============================================================ */
+.search-box{width:100%;padding:.75rem 1rem;border:1.5px solid var(--line);border-radius:10px;font-size:.9rem;font-family:var(--font-body);margin-bottom:1.1rem;background:var(--card);color:var(--text)}
+.search-box:focus{outline:none;border-color:var(--teal)}
+.glossary-item{transition:opacity .15s}
+.glossary-item.hide{display:none}
+.glossary-empty{display:none;text-align:center;color:var(--text-soft);font-size:.88rem;padding:1.2rem;background:var(--navy-soft);border-radius:10px}
+.glossary-empty.show{display:block}
+.checklist{list-style:none;margin:.6rem 0 0}
+.checklist li{display:flex;gap:.55rem;align-items:flex-start;font-size:.88rem;padding:.32rem 0}
+.checklist li::before{content:"\2610";color:var(--teal);font-weight:700;flex-shrink:0}
+.diagram-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;margin:1rem 0;overflow-x:auto}
+.diagram-wrap svg{display:block;min-width:640px}
+.diagram-caption{font-size:.76rem;color:var(--text-soft);text-align:center;margin-top:.5rem}
+.topic-quiz-head{display:flex;align-items:center;gap:.5rem;margin:2rem 0 1rem;padding-top:1.4rem;border-top:2px dashed var(--line)}
+.topic-quiz-head .tqi{font-size:1.3rem}
+.topic-quiz-head h3{font-family:var(--font-display);font-size:1rem;color:var(--navy);margin:0}
+.topic-quiz-sub{font-size:.82rem;color:var(--text-soft);margin:-.6rem 0 1rem}
+
+/* ============================================================
+   9. RESPONSIF
+   ============================================================ */
+@media (max-width:980px){
+  #app.active{grid-template-columns:1fr}
+  .sidebar{position:sticky;top:0;height:auto;max-height:none;padding:1rem;z-index:20}
+  .sidebar-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:none;color:#fff;font-family:var(--font-display);font-weight:700;font-size:.95rem}
+  .sidebar-body{display:none;margin-top:1rem;max-height:60vh;overflow-y:auto}
+  .sidebar-body.open{display:block}
+  main{padding:1.3rem 1.2rem 3rem}
+  .card-grid{grid-template-columns:1fr}
+  .match-wrap{grid-template-columns:1fr;gap:1rem}
+  .summary-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .cover-meta{flex-direction:column;align-items:stretch}
+  .step h2{font-size:1.2rem}
+}
+</style>
+
+</head>
+<body>
+
+<!-- ============================================================
+     HALAMAN PEMBUKA (COVER)
+     ============================================================ -->
+<div id="cover">
+  <div class="cover-card">
+    <div class="cover-eyebrow">Media Belajar Interaktif · PPLG · Backend</div>
+    <h1>Membangun Backend Food Store dengan Laravel &amp; Filament</h1>
+    <p class="lead">Bayangkan kamu ingin membuat aplikasi jualan makanan sendiri, seperti GoFood atau GrabFood versi sederhana. Modul ini mengajakmu membangun backend-nya step-by-step — mulai dari rancangan database, integrasi RajaOngkir &amp; Midtrans, dashboard admin dengan Filament, sampai REST API yang siap disambungkan ke aplikasi Flutter.</p>
+
+    <div class="cover-meta">
+      <div class="item"><b>15 Topik</b>Backend Laravel & Filament</div>
+      <div class="item"><b>6–9 jam</b>Disarankan beberapa kali pertemuan</div>
+      <div class="item"><b>1 Aktivitas</b>+ Kuis 10 soal</div>
+    </div>
+
+    <div class="cover-goals">
+      <h3>Capaian Pembelajaran</h3>
+      <ul>
+        <li>Menjelaskan rancangan 10 tabel database Food Store beserta 10 relasinya.</li>
+        <li>Melakukan instalasi &amp; konfigurasi Laravel, RajaOngkir, dan Midtrans dengan benar.</li>
+        <li>Membangun dashboard admin dengan Filament untuk mengelola menu, transaksi, dan pengguna.</li>
+        <li>Mengamankan data pelanggan dengan JWT dan menyediakan REST API publik maupun privat.</li>
+      </ul>
+    </div>
+    <p class="cover-note">Catatan: penjelasan pada modul ini disusun dengan bahasa sederhana dan analogi sehari-hari untuk pemula, mengikuti studi kasus aplikasi Food Store. Gunakan repository kode proyekmu sendiri sebagai referensi praktik langsung saat mengikuti tiap topik.</p>
+
+    <button class="btn-start" id="btnStart">Mulai Belajar →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     APLIKASI UTAMA
+     ============================================================ -->
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <span>☰ Menu Materi</span><span id="toggleIcon">▾</span>
+    </button>
+    <div class="sidebar-body" id="sidebarBody">
+      <div class="sidebar-title">Backend Food Store</div>
+      <div class="sidebar-sub">Laravel · Filament</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progres</span><span id="progressText">0 / 0</span></div>
+        <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+      </div>
+      <nav class="steps" id="stepNav"></nav>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <span id="topbarCrumb">Bagian 1</span>
+      <span>⏱ Estimasi total 6–9 jam</span>
+    </div>
+
+    <!-- Section konten dirender otomatis lewat JS (lihat topics array) -->
+    <div id="dynamicSections"></div>
+
+    <!-- ===================== GLOSSARY / KAMUS ISTILAH ===================== -->
+    <section class="step" id="step-glossary">
+      <h2><span class="badge">📖</span>Kamus Istilah (Glossary)</h2>
+      <div class="goal-box"><b>Tujuan:</b> Referensi cepat untuk mencari arti istilah teknis yang muncul di sepanjang modul ini, tanpa perlu scroll ke topik aslinya.</div>
+      <input type="text" class="search-box" id="glossarySearch" placeholder="Ketik istilah yang ingin dicari, misalnya 'JWT' atau 'migration'...">
+      <div class="card-grid" id="glossaryGrid">
+        <div class="mini-card glossary-item" data-term="model" data-def="file php yang jadi "perwakilan" satu tabel database. lewat model inilah kita ambil/simpan data tanpa menulis sql manual."><div class="mt">Model</div><div class="ms">File PHP yang jadi "perwakilan" satu tabel database. Lewat Model inilah kita ambil/simpan data tanpa menulis SQL manual.</div></div>
+        <div class="mini-card glossary-item" data-term="migration" data-def="cetak biru struktur tabel (kolom apa saja) yang dijalankan dengan php artisan migrate untuk membuat tabel sungguhan."><div class="mt">Migration</div><div class="ms">Cetak biru struktur tabel (kolom apa saja) yang dijalankan dengan php artisan migrate untuk membuat tabel sungguhan.</div></div>
+        <div class="mini-card glossary-item" data-term="eloquent" data-def="fitur orm laravel yang menerjemahkan kode php menjadi query database secara otomatis di belakang layar."><div class="mt">Eloquent</div><div class="ms">Fitur ORM Laravel yang menerjemahkan kode PHP menjadi query database secara otomatis di belakang layar.</div></div>
+        <div class="mini-card glossary-item" data-term="mass assignment ($fillable)" data-def="daftar kolom yang boleh diisi sekaligus lewat proses insert/update massal, sebagai lapisan keamanan data."><div class="mt">Mass Assignment ($fillable)</div><div class="ms">Daftar kolom yang boleh diisi sekaligus lewat proses insert/update massal, sebagai lapisan keamanan data.</div></div>
+        <div class="mini-card glossary-item" data-term="migration rollback" data-def="membatalkan migration terakhir yang dijalankan, berguna saat struktur tabel perlu diperbaiki ulang."><div class="mt">Migration Rollback</div><div class="ms">Membatalkan migration terakhir yang dijalankan, berguna saat struktur tabel perlu diperbaiki ulang.</div></div>
+        <div class="mini-card glossary-item" data-term="route" data-def="alamat url yang didaftarkan di routes/api.php atau routes/web.php, menentukan controller mana yang menangani sebuah request."><div class="mt">Route</div><div class="ms">Alamat URL yang didaftarkan di routes/api.php atau routes/web.php, menentukan controller mana yang menangani sebuah request.</div></div>
+        <div class="mini-card glossary-item" data-term="controller" data-def="file php berisi logika untuk memproses request, misalnya menyimpan data atau mengembalikan response json."><div class="mt">Controller</div><div class="ms">File PHP berisi logika untuk memproses request, misalnya menyimpan data atau mengembalikan response JSON.</div></div>
+        <div class="mini-card glossary-item" data-term="middleware" data-def=""penjaga pintu" yang memeriksa sebuah request sebelum diteruskan ke controller, misalnya mengecek token jwt."><div class="mt">Middleware</div><div class="ms">"Penjaga pintu" yang memeriksa sebuah request sebelum diteruskan ke controller, misalnya mengecek token JWT.</div></div>
+        <div class="mini-card glossary-item" data-term="guard" data-def="konfigurasi di laravel yang menentukan tabel &amp; metode mana yang dipakai untuk proses otentikasi (contoh: guard api pakai jwt)."><div class="mt">Guard</div><div class="ms">Konfigurasi di Laravel yang menentukan tabel &amp; metode mana yang dipakai untuk proses otentikasi (contoh: guard api pakai JWT).</div></div>
+        <div class="mini-card glossary-item" data-term="provider (auth)" data-def="bagian dari konfigurasi guard yang menentukan model &amp; tabel mana yang jadi sumber data pengguna, misalnya tabel customers."><div class="mt">Provider (Auth)</div><div class="ms">Bagian dari konfigurasi guard yang menentukan Model &amp; tabel mana yang jadi sumber data pengguna, misalnya tabel customers.</div></div>
+        <div class="mini-card glossary-item" data-term="validator" data-def="fitur laravel untuk memastikan data yang dikirim sudah sesuai aturan (wajib diisi, format email, dsb) sebelum diproses."><div class="mt">Validator</div><div class="ms">Fitur Laravel untuk memastikan data yang dikirim sudah sesuai aturan (wajib diisi, format email, dsb) sebelum diproses.</div></div>
+        <div class="mini-card glossary-item" data-term="eager loading (with)" data-def="teknik memanggil data relasi sekaligus dalam satu query, misalnya product::with('category') supaya lebih efisien."><div class="mt">Eager Loading (with)</div><div class="ms">Teknik memanggil data relasi sekaligus dalam satu query, misalnya Product::with('category') supaya lebih efisien.</div></div>
+        <div class="mini-card glossary-item" data-term="resource (filament)" data-def="satu file di filament yang otomatis menghasilkan seluruh halaman crud (daftar, tambah, ubah, hapus) untuk satu tabel."><div class="mt">Resource (Filament)</div><div class="ms">Satu file di Filament yang otomatis menghasilkan seluruh halaman CRUD (daftar, tambah, ubah, hapus) untuk satu tabel.</div></div>
+        <div class="mini-card glossary-item" data-term="slug" data-def="versi nama yang ramah url, huruf kecil &amp; dipisah tanda strip, contoh: "nasi goreng" menjadi "nasi-goreng"."><div class="mt">Slug</div><div class="ms">Versi nama yang ramah URL, huruf kecil &amp; dipisah tanda strip, contoh: "Nasi Goreng" menjadi "nasi-goreng".</div></div>
+        <div class="mini-card glossary-item" data-term="primary key" data-def="kolom id yang nilainya unik untuk setiap baris data, seperti nomor ktp."><div class="mt">Primary Key</div><div class="ms">Kolom id yang nilainya unik untuk setiap baris data, seperti nomor KTP.</div></div>
+        <div class="mini-card glossary-item" data-term="foreign key" data-def="kolom yang menyimpan id dari tabel lain untuk menunjukkan hubungan/relasi antar tabel."><div class="mt">Foreign Key</div><div class="ms">Kolom yang menyimpan id dari tabel lain untuk menunjukkan hubungan/relasi antar tabel.</div></div>
+        <div class="mini-card glossary-item" data-term="restful api" data-def="cara standar merancang endpoint web yang bisa diakses lewat method get/post/put/delete untuk bertukar data (biasanya format json)."><div class="mt">RESTful API</div><div class="ms">Cara standar merancang endpoint web yang bisa diakses lewat method GET/POST/PUT/DELETE untuk bertukar data (biasanya format JSON).</div></div>
+        <div class="mini-card glossary-item" data-term="endpoint" data-def="satu alamat url api tertentu yang punya fungsi spesifik, misalnya /api/customer/login."><div class="mt">Endpoint</div><div class="ms">Satu alamat URL API tertentu yang punya fungsi spesifik, misalnya /api/customer/login.</div></div>
+        <div class="mini-card glossary-item" data-term="request" data-def="data/pesan yang dikirim dari aplikasi (flutter/postman) menuju server laravel."><div class="mt">Request</div><div class="ms">Data/pesan yang dikirim dari aplikasi (Flutter/Postman) menuju server Laravel.</div></div>
+        <div class="mini-card glossary-item" data-term="response" data-def="data/pesan balasan yang dikirim server laravel kembali ke aplikasi yang meminta."><div class="mt">Response</div><div class="ms">Data/pesan balasan yang dikirim server Laravel kembali ke aplikasi yang meminta.</div></div>
+        <div class="mini-card glossary-item" data-term="json" data-def="format teks terstruktur (key-value) yang jadi "bahasa" umum untuk pertukaran data antar aplikasi lewat api."><div class="mt">JSON</div><div class="ms">Format teks terstruktur (key-value) yang jadi "bahasa" umum untuk pertukaran data antar aplikasi lewat API.</div></div>
+        <div class="mini-card glossary-item" data-term="crud" data-def="singkatan create, read, update, delete — empat operasi dasar mengelola data."><div class="mt">CRUD</div><div class="ms">Singkatan Create, Read, Update, Delete — empat operasi dasar mengelola data.</div></div>
+        <div class="mini-card glossary-item" data-term="jwt (json web token)" data-def="token digital yang dipakai sebagai bukti bahwa seorang pelanggan sudah login, dikirim di setiap request berikutnya."><div class="mt">JWT (JSON Web Token)</div><div class="ms">Token digital yang dipakai sebagai bukti bahwa seorang pelanggan sudah login, dikirim di setiap request berikutnya.</div></div>
+        <div class="mini-card glossary-item" data-term="payload (jwt)" data-def="bagian tengah jwt yang berisi data/claim, misalnya id dan nama pengguna yang sedang login."><div class="mt">Payload (JWT)</div><div class="ms">Bagian tengah JWT yang berisi data/claim, misalnya id dan nama pengguna yang sedang login.</div></div>
+        <div class="mini-card glossary-item" data-term="webhook / callback" data-def="notifikasi otomatis yang dikirim oleh sistem lain (misalnya midtrans) ke server kita saat sebuah kejadian terjadi, seperti pembayaran selesai."><div class="mt">Webhook / Callback</div><div class="ms">Notifikasi otomatis yang dikirim oleh sistem lain (misalnya Midtrans) ke server kita saat sebuah kejadian terjadi, seperti pembayaran selesai.</div></div>
+        <div class="mini-card glossary-item" data-term="snap token" data-def="kode unik dari midtrans yang dipakai untuk membuka halaman pembayaran snap pay pada satu transaksi tertentu."><div class="mt">Snap Token</div><div class="ms">Kode unik dari Midtrans yang dipakai untuk membuka halaman pembayaran Snap Pay pada satu transaksi tertentu.</div></div>
+        <div class="mini-card glossary-item" data-term="sandbox vs production" data-def="sandbox = mode uji coba tanpa transaksi/uang sungguhan. production = mode asli yang dipakai setelah aplikasi siap dirilis."><div class="mt">Sandbox vs Production</div><div class="ms">Sandbox = mode uji coba tanpa transaksi/uang sungguhan. Production = mode asli yang dipakai setelah aplikasi siap dirilis.</div></div>
+        <div class="mini-card glossary-item" data-term="api key" data-def="kunci rahasia yang membuktikan aplikasi kita berhak memakai layanan pihak ketiga (rajaongkir/midtrans); selalu disimpan di server, bukan di aplikasi."><div class="mt">API Key</div><div class="ms">Kunci rahasia yang membuktikan aplikasi kita berhak memakai layanan pihak ketiga (RajaOngkir/Midtrans); selalu disimpan di server, bukan di aplikasi.</div></div>
+        <div class="mini-card glossary-item" data-term="composer" data-def="pengelola dependency/library php, dipakai untuk menginstal laravel dan berbagai package tambahan."><div class="mt">Composer</div><div class="ms">Pengelola dependency/library PHP, dipakai untuk menginstal Laravel dan berbagai package tambahan.</div></div>
+        <div class="mini-card glossary-item" data-term="artisan" data-def="command line tool bawaan laravel (dipanggil lewat "php artisan ...") untuk membuat file, menjalankan migration, dsb."><div class="mt">Artisan</div><div class="ms">Command line tool bawaan Laravel (dipanggil lewat "php artisan ...") untuk membuat file, menjalankan migration, dsb.</div></div>
+      </div>
+      <div class="glossary-empty" id="glossaryEmpty">Istilah tidak ditemukan. Coba kata kunci lain, misalnya bagian dari nama file atau perintah.</div>
+    </section>
+
+    <!-- ===================== TROUBLESHOOTING ===================== -->
+    <section class="step" id="step-troubleshoot">
+      <h2><span class="badge">🛠</span>Kesalahan Umum &amp; Solusinya</h2>
+      <div class="goal-box"><b>Tujuan:</b> Mengenali error yang paling sering muncul saat praktik, plus cara cepat memperbaikinya — supaya tidak macet lama-lama di satu masalah.</div>
+      <div class="tip-box warn"><div class="lab">⚠ SQLSTATE[HY000] [1049] Unknown database</div><b>Penyebab:</b> Database dengan nama sesuai DB_DATABASE di .env belum dibuat.<br><b>Solusi:</b> Buat database baru di phpMyAdmin dengan nama yang sama persis, lalu jalankan ulang <i>php artisan migrate</i>.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Class "App\Models\..." not found</div><b>Penyebab:</b> Ada file yang baru dibuat/dipindah tapi daftar class PHP belum diperbarui.<br><b>Solusi:</b> Jalankan <i>composer dump-autoload</i>, lalu coba lagi.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Gambar tidak muncul setelah upload di Filament</div><b>Penyebab:</b> Storage link belum dibuat, atau FILESYSTEM_DISK di .env masih bernilai local.<br><b>Solusi:</b> Jalankan <i>php artisan storage:link</i> dan pastikan FILESYSTEM_DISK=public, lalu cek juga APP_URL sudah sesuai alamat lokal (misalnya http://localhost:8000).</div>
+      <div class="tip-box warn"><div class="lab">⚠ 419 Page Expired saat login /admin</div><b>Penyebab:</b> Cache konfigurasi atau session sedang bermasalah.<br><b>Solusi:</b> Jalankan <i>php artisan config:clear</i> dan <i>php artisan cache:clear</i>, pastikan APP_URL di .env sesuai alamat yang dipakai di browser.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Response token_invalid / token_expired</div><b>Penyebab:</b> Token JWT sudah kadaluarsa, atau ada karakter tambahan (spasi) saat menyalin token.<br><b>Solusi:</b> Login ulang untuk mendapat token baru, pastikan format header persis "Bearer &lt;token&gt;" tanpa spasi berlebih.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Selalu dapat response 401 Unauthenticated di Postman</div><b>Penyebab:</b> Header Authorization belum ditambahkan, atau salah mengetik nama header/value.<br><b>Solusi:</b> Cek tab Headers di Postman, pastikan key-nya "Authorization" dan value-nya "Bearer &lt;token_hasil_login&gt;".</div>
+      <div class="tip-box warn"><div class="lab">⚠ "Route [...] not defined" atau 404 saat memanggil endpoint</div><b>Penyebab:</b> Route baru belum ditambahkan di routes/api.php, atau ada typo pada path/URL yang dipanggil.<br><b>Solusi:</b> Cek ulang penulisan route dan pastikan sudah ada di file routes/api.php, lalu jalankan <i>php artisan route:list</i> untuk melihat daftar route yang aktif.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Slug kosong / error saat create data</div><b>Penyebab:</b> Method boot() belum ditambahkan di Model, atau field sumber slug (name/title) belum diisi saat proses simpan.<br><b>Solusi:</b> Cek kembali method boot() dan static::creating() di Model Category/Product, pastikan Str sudah di-import.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Snap Token gagal digenerate dari Midtrans</div><b>Penyebab:</b> Server Key salah/tertukar dengan Client Key, atau MIDTRANS_IS_PRODUCTION tidak sesuai dengan jenis akun (Sandbox/Production).<br><b>Solusi:</b> Cek ulang isi .env, pastikan key yang dipakai sesuai environment yang aktif di dashboard Midtrans.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Callback Midtrans tidak mengubah status transaksi</div><b>Penyebab:</b> Notification URL belum didaftarkan di dashboard Midtrans, atau signature key tidak cocok karena Server Key salah.<br><b>Solusi:</b> Daftarkan URL endpoint callback (harus bisa diakses dari internet, misalnya lewat ngrok saat masih di localhost) di menu Settings &gt; Configuration pada dashboard Midtrans.</div>
+      <div class="tip-box warn"><div class="lab">⚠ RajaOngkir membalas error 401/403</div><b>Penyebab:</b> API Key salah, kadaluarsa, atau memilih jenis key yang bukan "Shipping Cost".<br><b>Solusi:</b> Cek ulang API Key di collaborator.komerce.id dan pastikan jenis key-nya sudah benar.</div>
+      <div class="tip-box warn"><div class="lab">⚠ Foreign key constraint fails saat migrate</div><b>Penyebab:</b> Urutan migration tabel anak dijalankan sebelum tabel induknya selesai dibuat.<br><b>Solusi:</b> Jalankan <i>php artisan migrate:fresh</i> untuk mengulang migration dari awal sesuai urutan file (nama file migration sudah otomatis urut berdasarkan waktu pembuatan).</div>
+      <div class="tip-box"><div class="lab">Kalau masih macet juga...</div>Screenshot pesan error lengkap (jangan dipotong), lalu cek ulang langkah di topik terkait satu per satu dari awal. Sebagian besar error di Laravel sangat spesifik dan biasanya sudah menyebutkan file &amp; baris kode yang bermasalah.</div>
+    </section>
+
+    <!-- ===================== AKTIVITAS INTERAKTIF ===================== -->
+    <section class="step" id="step-act">
+      <h2><span class="badge">★</span>Aktivitas: Cocokkan Istilah &amp; Fungsinya</h2>
+      <div class="goal-box"><b>Tujuan:</b> Melatih pemahaman istilah-istilah kunci di backend Laravel &amp; Filament.</div>
+      <p>Klik satu <b>istilah</b> di kiri, lalu klik <b>penjelasan fungsinya</b> yang benar di kanan. Kotak yang sudah benar akan terkunci hijau.</p>
+      <div class="match-wrap">
+        <div class="match-col"><h4>Istilah</h4><div id="matchTerms"></div></div>
+        <div class="match-col"><h4>Fungsinya</h4><div id="matchTargets"></div></div>
+      </div>
+      <div class="match-status" id="matchStatus">Skor: 0 / 8 cocok</div>
+      <button class="btn-reset" id="matchReset">🔄 Ulangi Aktivitas</button>
+    </section>
+
+    <!-- ===================== KUIS EVALUASI ===================== -->
+    <section class="step" id="step-quiz">
+      <h2><span class="badge">★</span>Kuis Evaluasi Akhir</h2>
+      <div class="goal-box"><b>Tujuan:</b> Mengukur pemahaman kamu terhadap seluruh materi backend Laravel &amp; Filament.</div>
+      <div class="quiz-score-bar">
+        <span>Progres Kuis: <span id="quizAnswered">0</span>/10 dijawab</span>
+        <span>Skor: <span class="score-val" id="quizScore">0</span>/10</span>
+      </div>
+      <div id="quizContainer"></div>
+      <div class="result-box" id="resultBox">
+        <div class="rscore" id="resultScoreText">0/10</div>
+        <p id="resultMsg">Selesaikan semua soal untuk melihat evaluasi akhir.</p>
+      </div>
+    </section>
+
+    <!-- ===================== RINGKASAN ===================== -->
+    <section class="step" id="step-summary">
+      <h2><span class="badge">✓</span>Ringkasan &amp; Tindak Lanjut</h2>
+      <div class="goal-box"><b>Selamat!</b> Kamu telah mempelajari seluruh alur membangun backend e-commerce dari database hingga REST API siap pakai.</div>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="snum">15</div><div class="slab">Topik backend yang dipelajari</div></div>
+        <div class="summary-card"><div class="snum">2</div><div class="slab">Integrasi pihak ketiga: RajaOngkir &amp; Midtrans</div></div>
+        <div class="summary-card"><div class="snum">2</div><div class="slab">Jenis endpoint: Public &amp; Customer</div></div>
+      </div>
+      <h3 class="sub">Poin-poin kunci</h3>
+      <p>Backend dibangun bertahap: rancang tabel, siapkan project &amp; .env, sambungkan layanan pihak ketiga (RajaOngkir &amp; Midtrans), buat struktur database sungguhan lewat Model &amp; Migration, lalu bangun dashboard admin dengan Filament untuk mengelola produk, transaksi, ulasan, dan pengguna. Terakhir, JWT dipasang agar pelanggan bisa login dengan aman lewat REST API — inilah jembatan yang nanti menghubungkan Laravel ke aplikasi Flutter.</p>
+      <h3 class="sub">Saran Tindak Lanjut Belajar</h3>
+      <ul class="next-steps">
+        <li>Praktikkan langsung setiap topik menggunakan project Laravel milikmu sendiri, jangan hanya membaca.</li>
+        <li>Uji setiap endpoint API dengan Postman sebelum menyambungkannya ke aplikasi mobile.</li>
+        <li>Gunakan mode Sandbox Midtrans dan akun uji coba RajaOngkir selama masih belajar, sebelum pindah ke mode produksi.</li>
+        <li>Pelajari modul Flutter secara terpisah untuk menyambungkan backend ini ke aplikasi mobile.</li>
+        <li>Ulangi kuis evaluasi ini sampai skor kamu mencapai 10/10.</li>
+      </ul>
+    </section>
+
+    <div class="step-nav">
+      <button class="nav-btn" id="btnPrev">← Sebelumnya</button>
+      <button class="nav-btn primary" id="btnNext">Selanjutnya →</button>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   DATA MATERI — BACKEND LARAVEL & FILAMENT — 15 TOPIK
+   ============================================================ */
+const topics = [
+{
+  title:"Struktur &amp; Relasi Tabel Database",
+  goal:"Mengenal tabel-tabel utama aplikasi Food Store dan bagaimana tabel-tabel itu saling terhubung, sebelum mulai menulis kode.",
+  body:`
+    <p>Studi kasus pada modul ini adalah aplikasi <b>Food Store</b> — aplikasi jualan makanan sederhana ala GoFood/GrabFood. Sebelum ngoding, kita rancang dulu tabel apa saja yang dibutuhkan, seperti menggambar denah rumah sebelum membangunnya sungguhan.</p>
+    <div class="analogy"><div class="lab">Analogi Kompleks Apartemen</div>Setiap <b>tabel</b> ibarat satu blok apartemen dengan penghuninya sendiri (datanya). <b>Relasi</b> adalah jalan penghubung antar blok — misalnya blok "Kategori" terhubung ke banyak unit di blok "Produk".</div>
+    <h3 class="sub">Mengenal istilah dasar: kolom, primary key &amp; foreign key</h3>
+    <p>Sebelum masuk ke 10 tabel Food Store, ada 3 istilah yang wajib dipahami dulu karena akan terus muncul di seluruh modul ini:</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">Kolom / Field</div><div class="ms">Satu jenis informasi yang disimpan tiap baris data, misalnya kolom <b>name</b> atau <b>price</b>. Kumpulan kolom membentuk satu tabel, seperti kolom-kolom di lembar Excel.</div></div>
+      <div class="mini-card"><div class="mt">Primary Key (id)</div><div class="ms">Nomor unik yang otomatis dimiliki setiap baris data, tidak boleh ada yang sama. Fungsinya seperti nomor KTP — setiap orang punya satu nomor yang berbeda-beda.</div></div>
+      <div class="mini-card"><div class="mt">Foreign Key</div><div class="ms">Kolom yang menyimpan id dari tabel lain, untuk "menunjuk" data induknya. Misalnya kolom <b>category_id</b> di tabel products menyimpan id dari tabel categories.</div></div>
+    </div>
+    <div class="analogy"><div class="lab">Analogi KTP &amp; Kartu Keluarga</div>Bayangkan id sebagai nomor KTP yang unik untuk tiap baris data. Kalau tabel lain butuh "menunjuk" ke data itu, dia cukup mencatat nomor KTP tersebut di kolomnya sendiri (foreign key) — persis seperti Kartu Keluarga yang mencantumkan NIK kepala keluarga supaya jelas siapa induk dari anggota keluarga itu.</div>
+    <h3 class="sub">10 Tabel utama Food Store</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">categories</div><div class="ms">Jenis makanan, misalnya Nasi Goreng, Mie Ayam, Minuman.</div></div>
+      <div class="mini-card"><div class="mt">products</div><div class="ms">Daftar menu, misalnya "Nasi Goreng Spesial", "Es Teh Manis".</div></div>
+      <div class="mini-card"><div class="mt">customers</div><div class="ms">Akun pelanggan yang belanja lewat aplikasi Flutter (bukan admin).</div></div>
+      <div class="mini-card"><div class="mt">users</div><div class="ms">Tabel bawaan Laravel untuk akun admin/staf yang login ke dashboard Filament.</div></div>
+      <div class="mini-card"><div class="mt">carts</div><div class="ms">Isi keranjang belanja tiap pelanggan.</div></div>
+      <div class="mini-card"><div class="mt">transactions</div><div class="ms">Catatan pesanan yang sudah dibuat pelanggan.</div></div>
+      <div class="mini-card"><div class="mt">transaction_details</div><div class="ms">Rincian isi tiap pesanan, misalnya "1 Nasi Goreng, 2 Es Teh".</div></div>
+      <div class="mini-card"><div class="mt">shippings</div><div class="ms">Info pengiriman tiap transaksi, misalnya jasa kirim "Go Food".</div></div>
+      <div class="mini-card"><div class="mt">ratings</div><div class="ms">Penilaian &amp; ulasan pelanggan terhadap satu produk.</div></div>
+      <div class="mini-card"><div class="mt">sliders</div><div class="ms">Gambar banner promosi di halaman utama aplikasi.</div></div>
+    </div>
+    <h3 class="sub">10 Relasi antar tabel (sesuai rancangan Food Store)</h3>
+    <ol class="steps-list">
+      <li><b>One to Many</b> — categories → products: satu kategori "Nasi Goreng" punya banyak menu ("Nasi Goreng Biasa", "Nasi Goreng Seafood").</li>
+      <li><b>Belongs To</b> — products → categories: setiap menu selalu masuk ke satu kategori induk.</li>
+      <li><b>One to Many</b> — transactions → transaction_details: satu pesanan #123 bisa berisi banyak rincian item.</li>
+      <li><b>Has One</b> — transactions → shippings: satu transaksi hanya punya satu info pengiriman.</li>
+      <li><b>One to Many</b> — products → ratings: satu menu bisa punya banyak penilaian dari pelanggan berbeda.</li>
+      <li><b>Belongs To</b> — transactions → customers: setiap pesanan pasti punya satu pemilik/pemesan.</li>
+      <li><b>Belongs To</b> — carts → products: setiap item keranjang berasal dari satu menu.</li>
+      <li><b>Belongs To</b> — carts → customers: setiap item keranjang milik satu pelanggan.</li>
+      <li><b>Belongs To</b> — transaction_details → products: tiap rincian pesanan merujuk ke satu menu.</li>
+      <li><b>Belongs To</b> — ratings → customers: tiap penilaian diberikan oleh satu pelanggan.</li>
+    </ol>
+    <h3 class="sub">Diagram Visual: ERD Sederhana Food Store</h3>
+    <p>Supaya lebih mudah dibayangkan, berikut versi visual dari 9 relasi unik di atas (relasi categories↔products dihitung satu kali walau disebut dua kali di daftar teks). Kotak putus-putus artinya tabel itu berdiri sendiri tanpa relasi ke tabel lain di skema ini.</p>
+    
+    <div class="diagram-wrap">
+    <svg viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="var(--teal)"/>
+        </marker>
+      </defs>
+      <line x1="240" y1="48" x2="410" y2="48" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="325" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="590" y1="48" x2="760" y2="48" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="675" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="460" y1="76" x2="150" y2="190" stroke="var(--amber)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="300" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="540" y1="76" x2="850" y2="190" stroke="var(--amber)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="705" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="410" y1="218" x2="240" y2="218" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="325" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="500" y1="246" x2="500" y2="360" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="512" y="305" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="560" y1="190" x2="800" y2="80" stroke="var(--purple)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="690" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--purple)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="560" y1="362" x2="800" y2="222" stroke="var(--purple)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="700" y="305" text-anchor="middle" font-size="11" font-weight="700" fill="var(--purple)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : N</text>
+      <line x1="590" y1="388" x2="680" y2="388" stroke="var(--teal)" stroke-width="2" marker-end="url(#arrowhead)"/><text x="635" y="378" text-anchor="middle" font-size="11" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1 : 1</text>
+      <rect x="60" y="20" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="150.0" y="44.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">categories</text><text x="150.0" y="62.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">jenis makanan</text>
+      <rect x="410" y="20" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="500.0" y="44.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">products</text><text x="500.0" y="62.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">daftar menu</text>
+      <rect x="760" y="20" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="850.0" y="44.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">ratings</text><text x="850.0" y="62.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">penilaian menu</text>
+      <rect x="60" y="190" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="150.0" y="214.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">carts</text><text x="150.0" y="232.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">keranjang belanja</text>
+      <rect x="410" y="190" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="500.0" y="214.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">customers</text><text x="500.0" y="232.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">akun pelanggan</text>
+      <rect x="760" y="190" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="850.0" y="214.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">transaction_details</text><text x="850.0" y="232.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">rincian pesanan</text>
+      <rect x="410" y="360" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="500.0" y="384.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">transactions</text><text x="500.0" y="402.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">catatan pesanan</text>
+      <rect x="680" y="360" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--navy)" stroke-width="2"/><text x="770.0" y="384.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">shippings</text><text x="770.0" y="402.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">info pengiriman</text>
+      <rect x="60" y="480" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--text-soft)" stroke-width="2" stroke-dasharray="6,4"/><text x="150.0" y="504.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">users</text><text x="150.0" y="522.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">admin/staf (bawaan Laravel)</text>
+      <rect x="760" y="480" width="180" height="56" rx="10" fill="var(--card)" stroke="var(--text-soft)" stroke-width="2" stroke-dasharray="6,4"/><text x="850.0" y="504.0" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="15" fill="var(--navy)">sliders</text><text x="850.0" y="522.0" text-anchor="middle" font-family="var(--font-body)" font-size="10.5" fill="var(--text-soft)">banner promo</text>
+      <text x="150" y="565" text-anchor="middle" font-size="10.5" fill="var(--text-soft)">tidak berelasi dengan tabel lain</text>
+      <text x="850" y="565" text-anchor="middle" font-size="10.5" fill="var(--text-soft)">tidak berelasi dengan tabel lain</text>
+    </svg>
+    </div>
+    <p class="diagram-caption">Diagram ERD sederhana Food Store — garis teal/kuning/ungu menunjukkan arah relasi "satu" ke "banyak" (dari tabel induk ke tabel anak). Garis kuning &amp; ungu hanya dibedakan warnanya agar tidak tertukar saat saling menyilang.</p>
+
+    <div class="tip-box"><div class="lab">Tips</div>Gambar dulu relasi ini di kertas atau tools seperti draw.io sebelum membuat migration, supaya tidak bolak-balik mengubah struktur tabel di tengah jalan.</div>
+    <div class="tip-box"><div class="lab">Nanti bakal ketemu lagi</div>10 tabel dan 10 relasi ini akan "diterjemahkan" jadi kode sungguhan di topik <b>Database: Model, Migration &amp; Eloquent Relationships</b>. Jadi pahami dulu gambaran besarnya di sini sebelum lanjut ngoding.</div>
+  `
+},
+{
+  title:"Persiapan Tools, Membuat Project Laravel &amp; Konfigurasi .env",
+  goal:"Menyiapkan tools pendukung, membuat project Laravel baru, menjalankannya secara lokal, dan mengonfigurasi file .env.",
+  body:`
+    <div class="analogy"><div class="lab">Analogi Dapur Restoran</div>Sebelum masak, kamu siapkan dulu kompor, kulkas, dan bahan baku. Sebelum ngoding Laravel, kita juga perlu menyiapkan "peralatan dapur"-nya dulu.</div>
+    <h3 class="sub">1. Tools yang perlu disiapkan</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">VS Code</div><div class="ms">Code editor ringan dan powerful, lengkap dengan fitur syntax highlighting, autocomplete, dan debugging.</div></div>
+      <div class="mini-card"><div class="mt">Web Server (Laragon/XAMPP)</div><div class="ms">Menjalankan PHP &amp; MySQL secara lokal di komputer. Pastikan versi PHP yang digunakan adalah 8.3.x.</div></div>
+      <div class="mini-card"><div class="mt">Node.js 20 LTS</div><div class="ms">Dibutuhkan untuk mengelola aset frontend (CSS/JS) di panel admin Filament.</div></div>
+      <div class="mini-card"><div class="mt">Composer</div><div class="ms">Pengelola library/package PHP, termasuk untuk mengunduh Laravel itu sendiri.</div></div>
+      <div class="mini-card"><div class="mt">Postman</div><div class="ms">Aplikasi untuk menguji coba RESTful API secara mudah dan lengkap, tanpa perlu membuat aplikasi Flutter dulu.</div></div>
+    </div>
+    <div class="analogy"><div class="lab">Analogi Pencicip Masakan</div>Postman itu seperti orang yang mencicipi masakan sebelum disajikan ke pelanggan. Kita kirim "pesanan" (request) ke alamat API, lalu lihat apakah "masakan" (response) yang dikembalikan sudah sesuai — semua ini bisa dilakukan sebelum aplikasi Flutter-nya jadi.</div>
+    <h3 class="sub">Plugin VS Code yang disarankan</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">Untuk PHP</div><div class="ms">PHP Awesome Snippets, PHP Intelephense, PHP Namespace Resolver, PHPDoc Comment, PHPDoc Generator.</div></div>
+      <div class="mini-card"><div class="mt">Untuk Laravel</div><div class="ms">Laravel Blade Snippets, Laravel Blade Spacer, Laravel Goto View, Laravel Goto Controller, Laravel Extra Intellisense.</div></div>
+    </div>
+    <h3 class="sub">2. Membuat project Laravel baru</h3>
+    <p>Project Laravel bisa dibuat di folder mana saja, tapi kalau memakai XAMPP sebaiknya diletakkan di dalam folder htdocs. Masuk ke folder tujuan, lalu jalankan:</p>
+    <div class="codebox">composer create-project --prefer-dist laravel/laravel:^12.0 food-store <span class="c1">// membuat project baru bernama food-store</span></div>
+    <p>Setelah proses instalasi selesai, masuk ke folder project dan jalankan server lokalnya:</p>
+    <div class="codebox">
+cd food-store<br>
+php artisan serve <span class="c1">// project berjalan di http://localhost:8000</span>
+    </div>
+    <p>Karena nanti kita akan meng-upload gambar (foto menu, banner promo, dll), kita juga perlu menjalankan <b>storage link</b> agar folder storage bisa diakses lewat folder public:</p>
+    <div class="codebox">php artisan storage:link</div>
+    <div class="analogy"><div class="lab">Analogi Lorong Rahasia</div>Secara default, folder storage tempat file di-upload itu "tersembunyi" dan tidak bisa dibuka langsung dari browser. Perintah storage:link membuat semacam lorong rahasia yang menghubungkan folder storage ke folder public, sehingga gambar yang di-upload bisa langsung ditampilkan di website/aplikasi.</div>
+    <h3 class="sub">3. Konfigurasi file .env</h3>
+    <p>File <b>.env</b> adalah "buku resep rahasia" berisi pengaturan sensitif seperti koneksi database dan kunci API — tidak boleh dibagikan ke publik atau diunggah ke GitHub.</p>
+    <p><b>Koneksi database</b> — ubah bagian koneksi database dari sqlite menjadi mysql, lalu sesuaikan nama database dan password sesuai MySQL yang teman-teman pakai (kalau pakai XAMPP, password biasanya dikosongkan):</p>
+    <div class="codebox">
+DB_CONNECTION=mysql<br>
+DB_DATABASE=db_food_store<br>
+DB_USERNAME=root<br>
+DB_PASSWORD=<br><br>
+<span class="c1">// setelah .env siap, buat kunci aplikasi:</span><br>
+php artisan key:generate
+    </div>
+    <p><b>Filesystem disk</b> — ubah juga baris berikut supaya file yang di-upload bisa langsung diakses publik:</p>
+    <div class="codebox">FILESYSTEM_DISK=public <span class="c1">// sebelumnya bernilai local</span></div>
+    <p>Kalau memakai <b>local</b>, file yang di-upload akan masuk ke folder storage/app/private sehingga tidak bisa diakses langsung. Dengan <b>public</b>, file masuk ke folder storage/app/public dan bisa dibuka lewat browser melalui lorong rahasia (storage link) yang sudah dibuat sebelumnya.</p>
+    <div class="tip-box warn"><div class="lab">Perhatian</div>Jangan pernah mengunggah file .env ke repository publik (seperti GitHub) — di sinilah semua kunci rahasia aplikasi tersimpan, termasuk nantinya API Key RajaOngkir dan Midtrans.</div>
+  `
+},
+{
+  title:"Instalasi &amp; Konfigurasi RajaOngkir",
+  goal:"Mendaftar akun RajaOngkir, mendapatkan API Key, dan menghubungkannya ke project Laravel agar bisa menghitung ongkos kirim otomatis.",
+  body:`
+    <p>RajaOngkir ibarat "kamus ongkos kirim online" — layanan (API) yang menyimpan data ongkos kirim dari berbagai ekspedisi (POS Indonesia, JNE, TIKI, dll) untuk seluruh Indonesia. Cukup masukkan kota asal, kota tujuan, dan berat barang, RajaOngkir langsung membalas daftar harga dari semua jasa pengiriman yang bekerja sama.</p>
+    <div class="analogy"><div class="lab">Apa sebenarnya "API" itu?</div>API (Application Programming Interface) ibarat pelayan restoran. Kita (aplikasi) tidak masuk sendiri ke dapur (server orang lain) untuk mengambil data. Kita cukup memberi "pesanan" ke pelayan (API), lalu pelayan itu yang pergi ke dapur, mengambil datanya, dan membawakannya kembali ke kita dalam format yang rapi (biasanya JSON).</div>
+    <ol class="steps-list">
+      <li>Daftar akun lewat <b>collaborator.komerce.id/registration</b> (RajaOngkir kini berada di bawah platform Komerce).</li>
+      <li>Setelah login, buka menu <b>Settings &gt; Profile</b> (bagian Integration) untuk mendapatkan <b>API Key</b> — pilih jenis key <b>Shipping Cost</b>.</li>
+      <li>Simpan API Key di file <b>.env</b>, jangan ditulis langsung di kode.</li>
+      <li>Buat file konfigurasi baru <b>config/rajaongkir.php</b> yang membaca key dari .env, supaya bisa dipanggil dari controller mana saja.</li>
+    </ol>
+    <div class="codebox">RAJAONGKIR_API_KEY=api_key_kamu_di_paste_disini <span class="c1">// disimpan di .env</span></div>
+    <div class="analogy"><div class="lab">Analogi Brankas</div>API Key adalah kunci berharga. Server Laravel = rumah yang aman. Aplikasi Flutter = kantong yang bisa dibongkar siapa saja. Karena itu, API Key <b>selalu disimpan di Laravel</b>, bukan langsung di Flutter.</div>
+    <div class="tip-box"><div class="lab">Dipakai lagi nanti</div>API Key ini baru benar-benar "beraksi" saat kita membuat endpoint <b>Cek Ongkos Kirim</b> pada topik RESTful API — Customer, yaitu untuk fitur search-destination dan check-ongkir.</div>
+  `
+},
+{
+  title:"Instalasi &amp; Konfigurasi Payment Gateway (Midtrans)",
+  goal:"Memahami cara kerja payment gateway, mendaftar akun Midtrans, mendapatkan Client Key &amp; Server Key, lalu memasang package Midtrans di project Laravel.",
+  body:`
+    <p>Payment Gateway adalah jembatan antara penjual dan pembeli saat transaksi — menangani transfer bank, e-wallet, QRIS, sampai pembayaran tunai di Indomaret/Alfamart, tanpa kita perlu berurusan satu-satu dengan tiap bank atau penyedia layanan. Food Store memakai <b>Midtrans</b> (bagian dari Gojek Group), lengkap dengan fitur <b>Snap Pay</b> yang menampilkan banyak metode pembayaran sekaligus dalam satu halaman.</p>
+    <p>Tanpa payment gateway, kita harus menghubungkan aplikasi satu per satu ke tiap bank dan dompet digital secara terpisah — jelas sangat merepotkan. Dengan payment gateway, cukup satu integrasi saja untuk mendapatkan semua metode pembayaran sekaligus.</p>
+    <h3 class="sub">Cara kerja Midtrans (Snap Pay)</h3>
+    <div class="tip-box"><div class="lab">Istilah</div><b>Merchant Backend</b> = aplikasi Laravel Food Store yang kita bangun. <b>Snap Backend</b> = server milik Midtrans yang memproses pembayarannya.</div>
+    <div class="flow">
+      <div class="fs hi">1. Pelanggan checkout ke Merchant Backend (Laravel)</div><div class="fa">↓</div>
+      <div class="fs">2. Merchant Backend minta SNAP_TOKEN ke Snap Backend (Midtrans)</div><div class="fa">↓</div>
+      <div class="fs">3. Snap Backend membalas dengan SNAP_TOKEN</div><div class="fa">↓</div>
+      <div class="fs">4. Merchant Backend membuat halaman pembayaran &amp; mengirimkannya ke browser/aplikasi</div><div class="fa">↓</div>
+      <div class="fs">5. Pelanggan cek detail lalu klik bayar (snap.pay(SNAP_TOKEN)) &amp; mengisi metode pembayaran</div><div class="fa">↓</div>
+      <div class="fs">6. Snap Pay mengirim detail pembayaran ke Snap Backend</div><div class="fa">↓</div>
+      <div class="fs">7. Snap Backend memproses &amp; membalas status pembayaran ke Snap Pay</div><div class="fa">↓</div>
+      <div class="fs hi">8. Snap Backend mengirim notifikasi status ke Merchant Backend (inilah yang disebut Callback/Webhook)</div>
+    </div>
+    <h3 class="sub">Diagram Visual: Swimlane Alur Midtrans</h3>
+    
+    <div class="diagram-wrap">
+    <svg viewBox="0 0 900 580" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow2" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="var(--teal)"/>
+        </marker>
+      </defs>
+      <line x1="150" y1="55" x2="150" y2="555" stroke="var(--line)" stroke-width="2" stroke-dasharray="4,4"/>
+      <line x1="450" y1="55" x2="450" y2="555" stroke="var(--line)" stroke-width="2" stroke-dasharray="4,4"/>
+      <line x1="750" y1="55" x2="750" y2="555" stroke="var(--line)" stroke-width="2" stroke-dasharray="4,4"/>
+      <rect x="60" y="10" width="180" height="42" rx="8" fill="var(--navy)"/>
+      <text x="150" y="36" text-anchor="middle" fill="#fff" font-weight="700" font-size="13" font-family="var(--font-display)">Pelanggan</text>
+      <rect x="360" y="10" width="180" height="42" rx="8" fill="var(--teal)"/>
+      <text x="450" y="36" text-anchor="middle" fill="#fff" font-weight="700" font-size="13" font-family="var(--font-display)">Merchant Backend (Laravel)</text>
+      <rect x="660" y="10" width="180" height="42" rx="8" fill="var(--amber)"/>
+      <text x="750" y="36" text-anchor="middle" fill="#2A1C00" font-weight="700" font-size="13" font-family="var(--font-display)">Snap Backend (Midtrans)</text>
+      <line x1="150" y1="90" x2="450" y2="90" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#arrow2)"/><text x="300.0" y="78" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">1. Checkout</text>
+      <line x1="450" y1="160" x2="750" y2="160" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#arrow2)"/><text x="600.0" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">2. Minta SNAP_TOKEN</text>
+      <line x1="750" y1="230" x2="450" y2="230" stroke="var(--amber)" stroke-width="2.2" marker-end="url(#arrow2)"/><text x="600.0" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--amber)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">3. Balas SNAP_TOKEN</text>
+      <line x1="450" y1="300" x2="150" y2="300" stroke="var(--teal)" stroke-width="2.2" marker-end="url(#arrow2)"/><text x="300.0" y="288" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">4. Kirim halaman pembayaran</text>
+      <line x1="150" y1="370" x2="750" y2="370" stroke="var(--purple)" stroke-width="2.2" marker-end="url(#arrow2)"/><text x="450.0" y="358" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--purple)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">5. Bayar via Snap Pay (pilih metode)</text>
+      <line x1="750" y1="440" x2="150" y2="440" stroke="var(--amber)" stroke-width="2.2" marker-end="url(#arrow2)"/><text x="450.0" y="428" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--amber)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">6. Info status pembayaran ke pelanggan</text>
+      <line x1="750" y1="510" x2="450" y2="510" stroke="var(--rose)" stroke-width="2.2" marker-end="url(#arrow2)"/><text x="600.0" y="498" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--rose)" style="paint-order:stroke fill;stroke:var(--card);stroke-width:5px">7. Callback / webhook status pembayaran</text>
+    </svg>
+    </div>
+    <p class="diagram-caption">Diagram swimlane alur Midtrans Snap Pay — tiap panah menunjukkan arah komunikasi antar pihak sesuai 8 langkah pada penjelasan di atas (langkah 5–7 dipadatkan menjadi 3 panah).</p>
+
+    <h3 class="sub">Langkah 1 — Daftar akun &amp; ambil kredensial</h3>
+    <ol class="steps-list">
+      <li>Daftar akun di <b>dashboard.midtrans.com/register</b> (isi Business Name bebas, karena masih belajar).</li>
+      <li>Pastikan berada di environment <b>Sandbox</b> dulu (bukan Production) selama proses belajar/testing.</li>
+      <li>Buka menu <b>Pengaturan &gt; Access Keys</b> untuk mendapatkan Merchant ID, Client Key, dan Server Key.</li>
+    </ol>
+    <div class="analogy"><div class="lab">Analogi Sandbox vs Production</div>Sandbox itu seperti simulasi ujian atau uang mainan — semua fitur berfungsi persis seperti aslinya, tapi tidak ada uang sungguhan yang berpindah tangan. Baru setelah aplikasi benar-benar siap dipakai publik, kita pindah ke mode Production yang memproses pembayaran asli.</div>
+    <h3 class="sub">Langkah 2 — Install &amp; konfigurasi package Midtrans</h3>
+    <div class="codebox">
+composer require midtrans/midtrans-php:2.6.1<br><br>
+<span class="c1">// isi file .env</span><br>
+MIDTRANS_CLIENT_KEY=paste_client_key_disini<br>
+MIDTRANS_SERVER_KEY=paste_server_key_disini<br>
+MIDTRANS_IS_PRODUCTION=false
+    </div>
+    <p>Terakhir, buat file <b>config/midtrans.php</b> untuk membaca ketiga nilai di atas dari .env, supaya bisa dipakai di controller Checkout nanti.</p>
+  `
+},
+{
+  title:"Database: Model, Migration, Eloquent Relationships &amp; Slug",
+  goal:"Mengubah rancangan tabel dari topik pertama menjadi tabel sungguhan di database, lengkap dengan relasi dan slug-nya.",
+  body:`
+    <div class="analogy"><div class="lab">Tiga Istilah Kunci</div><b>Migration</b> = cetak biru/blueprint struktur tabel (kolom apa saja) sebelum tabel sungguhan dibuat — seperti gambar denah rumah. <b>Model</b> = perwakilan tabel di dalam kode PHP, semacam "agen" yang kita ajak bicara setiap kali ingin mengambil atau menyimpan data. <b>Eloquent</b> = bahasa penerjemah yang memungkinkan kita bicara dengan database memakai kode PHP biasa, tanpa perlu menulis query SQL manual.</div>
+    <h3 class="sub">1. Model &amp; Migration (9 model dibuat berurutan)</h3>
+    <p>Satu perintah <b>make:model</b> dengan opsi <b>-m</b> bisa membuat Model dan Migration sekaligus. Urutan pembuatannya: <b>Category → Product → Customer → Cart → Transaction → TransactionDetail → Shipping → Rating → Slider</b>. Tabel <b>users</b> tidak perlu dibuat manual karena sudah tersedia bawaan dari Laravel.</p>
+    <div class="codebox">php artisan make:model Category -m <span class="c1">// -m artinya sekaligus buat migration</span></div>
+    <p>Perintah di atas akan menghasilkan 2 file baru: <b>app/Models/Category.php</b> dan <b>database/migrations/..._create_categories_table.php</b>. Pola yang sama diulang untuk 8 model lainnya.</p>
+    <h3 class="sub">Ringkasan field tiap tabel</h3>
+    <p>Berikut gambaran field-field utama yang ditambahkan pada bagian function up() di tiap file migration (di luar id dan timestamps bawaan). Sesuaikan dengan struktur project masing-masing bila ada perbedaan kecil.</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">categories (3 field)</div><div class="ms">image, name, slug</div></div>
+      <div class="mini-card"><div class="mt">products (7 field)</div><div class="ms">category_id, title, slug, description, price, weight, image</div></div>
+      <div class="mini-card"><div class="mt">customers (4 field)</div><div class="ms">image (nullable), name, email, password</div></div>
+      <div class="mini-card"><div class="mt">carts (3 field)</div><div class="ms">customer_id, product_id, qty</div></div>
+      <div class="mini-card"><div class="mt">transactions (12 field)</div><div class="ms">customer_id, province_name, city_name, district_name, subdistrict_name, zip_code, full_address, invoice, weight, total, status (enum), snap_token</div></div>
+      <div class="mini-card"><div class="mt">transaction_details (4 field)</div><div class="ms">transaction_id, product_id, qty, price</div></div>
+      <div class="mini-card"><div class="mt">shippings (4 field)</div><div class="ms">transaction_id, shipping_courier, shipping_service, shipping_cost</div></div>
+      <div class="mini-card"><div class="mt">ratings (5 field)</div><div class="ms">transaction_detail_id, customer_id, product_id, rating, review</div></div>
+      <div class="mini-card"><div class="mt">sliders (2 field)</div><div class="ms">image, link (nullable)</div></div>
+    </div>
+    <div class="tip-box"><div class="lab">Catatan penting soal alamat &amp; ongkos kirim</div>Perhatikan bahwa tabel <b>transactions</b> menyimpan alamat pengiriman secara rinci (province_name, city_name, district_name, subdistrict_name, zip_code, full_address) beserta total berat (weight) dan total harga (total) — data ini didapat dari hasil Cek Ongkos Kirim sebelum checkout. Sedangkan kurir &amp; biaya kirim yang benar-benar dipakai (shipping_courier, shipping_service, shipping_cost) baru dicatat terpisah di tabel <b>shippings</b> setelah checkout berhasil.</div>
+    <h3 class="sub">2. Mass Assignment ($fillable)</h3>
+    <p>Setelah field ditambahkan di migration, setiap Model perlu properti <b>$fillable</b> supaya field-field itu boleh diisi lewat proses insert massal (mass assignment), misalnya saat data dikirim dari form Filament.</p>
+    <div class="codebox">
+<span class="c1">// contoh di app/Models/Category.php</span><br>
+protected $fillable = ['name', 'slug', 'image'];
+    </div>
+    <div class="analogy"><div class="lab">Analogi Daftar Tamu</div>$fillable itu seperti daftar nama tamu yang boleh dicatat otomatis di buku tamu resepsionis. Kalau sebuah field tidak ada di daftar itu, Laravel akan menolak mengisinya lewat mass assignment — ini juga jadi lapisan keamanan supaya orang tidak bisa mengirim data ke kolom yang tidak seharusnya bisa diisi dari luar.</div>
+    <h3 class="sub">3. Menjalankan Migration</h3>
+    <p>Setelah semua Model, Migration, dan relasi (lihat bagian berikutnya) selesai dibuat, jalankan urutan perintah berikut untuk benar-benar membuat tabelnya di database:</p>
+    <div class="codebox">
+php artisan config:cache<br>
+php artisan config:clear <span class="c1">// membersihkan cache config supaya perubahan .env terbaca</span><br>
+composer dump-autoload <span class="c1">// menyegarkan daftar class PHP</span><br>
+php artisan migrate <span class="c1">// benar-benar membuat tabel di database</span>
+    </div>
+    <p>Kalau berhasil, semua tabel beserta kolomnya akan otomatis muncul di database — bisa dicek lewat phpMyAdmin atau tools database lain.</p>
+    <h3 class="sub">4. Eloquent Relationships (10 relasi)</h3>
+    <p>Setiap relasi pada topik pertama diimplementasikan sebagai method di dalam Model. Berikut contoh untuk relasi pertama dan kedua:</p>
+    <div class="codebox">
+<span class="c1">// di dalam Model Category — One to Many ke Product</span><br>
+public function products() {<br>
+&nbsp;&nbsp;return $this->hasMany(Product::class);<br>
+}<br><br>
+<span class="c1">// di dalam Model Product — Belongs To ke Category</span><br>
+public function category() {<br>
+&nbsp;&nbsp;return $this->belongsTo(Category::class);<br>
+}
+    </div>
+    <p>Pola yang sama diulang untuk 8 relasi lainnya — hanya nama method, jenis relasi (hasMany / hasOne / belongsTo), dan Model tujuan yang berbeda:</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">Product → ratings()</div><div class="ms">hasMany(Rating::class)</div></div>
+      <div class="mini-card"><div class="mt">Transaction → transactionDetails()</div><div class="ms">hasMany(TransactionDetail::class)</div></div>
+      <div class="mini-card"><div class="mt">Transaction → shipping()</div><div class="ms">hasOne(Shipping::class)</div></div>
+      <div class="mini-card"><div class="mt">Transaction → customer()</div><div class="ms">belongsTo(Customer::class)</div></div>
+      <div class="mini-card"><div class="mt">Cart → product()</div><div class="ms">belongsTo(Product::class)</div></div>
+      <div class="mini-card"><div class="mt">Cart → customer()</div><div class="ms">belongsTo(Customer::class)</div></div>
+      <div class="mini-card"><div class="mt">TransactionDetail → product()</div><div class="ms">belongsTo(Product::class)</div></div>
+      <div class="mini-card"><div class="mt">Rating → customer()</div><div class="ms">belongsTo(Customer::class)</div></div>
+    </div>
+    <h3 class="sub">5. Konfigurasi Slug</h3>
+    <p>Slug adalah "nama panggilan yang ramah URL". Nama menu <b>"Nasi Goreng Spesial"</b> otomatis diubah menjadi <b>nasi-goreng-spesial</b>. Di Food Store, slug dibuat otomatis lewat method <b>boot()</b> pada Model <b>Category</b> dan <b>Product</b> — jadi setiap kali data baru dibuat, slug langsung terisi tanpa perlu ditulis manual.</p>
+    <div class="codebox">
+<span class="c1">// di dalam boot() Model Product</span><br>
+protected static function boot() {<br>
+&nbsp;&nbsp;parent::boot();<br>
+&nbsp;&nbsp;static::creating(function ($model) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;$model->slug = Str::slug($model->title);<br>
+&nbsp;&nbsp;});<br>
+}
+    </div>
+    <div class="analogy"><div class="lab">Analogi Nama Panggilan</div>Kalau nama lengkapmu "Muhammad Fajar Ramadhan", teman-teman biasa memanggil "Fajar" saja — lebih singkat dan mudah diingat. Slug bekerja seperti itu untuk URL: lebih pendek, rapi, dan tetap jelas maksudnya.</div>
+    <div class="tip-box"><div class="lab">Checklist Praktik</div><ul class="checklist">
+      <li>9 pasang Model + Migration berhasil dibuat (Category sampai Slider)</li>
+      <li>Semua field di tiap migration sudah sesuai kebutuhan tabel masing-masing</li>
+      <li>$fillable sudah ditambahkan di setiap Model</li>
+      <li>10 relasi Eloquent sudah ditulis di Model yang sesuai</li>
+      <li>php artisan migrate berhasil tanpa error, tabel muncul di database</li>
+      <li>Method boot() untuk slug sudah ditambahkan di Category &amp; Product</li>
+    </ul></div>
+  `
+},
+{
+  title:"Instalasi &amp; Konfigurasi Filament",
+  goal:"Memasang Filament sebagai dashboard admin (CMS) di atas project Laravel yang sudah berjalan.",
+  body:`
+    <div class="analogy"><div class="lab">Analogi Furnitur IKEA</div>Filament berperan sebagai "kantor belakang" (CMS/Content Management System) dari Food Store. Tanpa Filament, developer membuat setiap halaman admin dari nol. Dengan Filament, cukup buat satu <b>Resource</b>, dan halamannya siap dalam hitungan menit — seperti merakit lemari IKEA dari kotak siap pakai, bukan menggergaji kayu sendiri dari awal.</div>
+    <h3 class="sub">Kenapa Filament cocok untuk pemula?</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">Mudah digunakan</div><div class="ms">Cukup fokus pada struktur data, Filament otomatis membuatkan form, tabel, dan validasinya.</div></div>
+      <div class="mini-card"><div class="mt">Cepat bikin CRUD</div><div class="ms">Create, Read, Update, Delete untuk satu data bisa selesai hanya dengan beberapa baris kode.</div></div>
+      <div class="mini-card"><div class="mt">Modern &amp; responsif</div><div class="ms">Tampilan sudah bagus dari sananya, dan otomatis menyesuaikan di HP maupun komputer.</div></div>
+      <div class="mini-card"><div class="mt">Mudah dikustomisasi</div><div class="ms">Form dan tabel bisa diatur ulang sesuai kebutuhan Food Store.</div></div>
+      <div class="mini-card"><div class="mt">Ikon Heroicons</div><div class="ms">Ribuan ikon siap pakai tanpa perlu mendesain sendiri.</div></div>
+      <div class="mini-card"><div class="mt">Fitur admin lengkap</div><div class="ms">Search, sorting, filter, dan pengaturan relasi antar data sudah tersedia.</div></div>
+    </div>
+    <h3 class="sub">Langkah instalasi</h3>
+    <div class="codebox">
+composer require filament/filament<br>
+php artisan filament:install --panels <span class="c1">// membuat Admin Panel lengkap dengan authentication</span><br>
+php artisan make:filament-user <span class="c1">// buat akun admin pertama (isi name, email, password)</span>
+    </div>
+    <p>Setelah instalasi selesai, dashboard admin bisa diakses lewat alamat <b>/admin/login</b>, dan kamu login memakai akun yang baru dibuat tadi.</p>
+    <h3 class="sub">Bonus: mode SPA &amp; sidebar collapsible</h3>
+    <p>Secara default halaman masih reload penuh setiap pindah menu. Di file <b>app/Providers/Filament/AdminPanelProvider.php</b>, tambahkan <b>-&gt;spa()</b> dan <b>-&gt;sidebarFullyCollapsibleOnDesktop()</b> pada method panel() supaya perpindahan halaman terasa instan (SPA) dan sidebar bisa dibuka-tutup.</p>
+    <div class="tip-box"><div class="lab">Ingat</div>Filament dipasang di atas Laravel yang sudah berjalan — pastikan topik 1–5 (database, tools, RajaOngkir, Midtrans, &amp; model Food Store) sudah beres dulu sebelum lanjut ke sini. Jangan lupa juga cek APP_URL di .env agar gambar yang di-upload terbaca dengan benar oleh Filament.</div>
+  `
+},
+{
+  title:"CRUD Categories, Products, Sliders &amp; Carts",
+  goal:"Membuat Filament Resource untuk Category, Product, Slider, dan Cart agar admin bisa mengelola menu Food Store lewat dashboard.",
+  body:`
+    <p>Satu <b>Resource</b> di Filament otomatis menyediakan seluruh halaman CRUD (daftar, tambah, ubah, hapus) untuk satu tabel. Kita tinggal mengisi bagian <b>Form</b> (untuk input data) dan <b>Table</b> (untuk menampilkan daftar data) sesuai kebutuhan.</p>
+    <div class="codebox">php artisan make:filament-resource Category --generate <span class="c1">// --generate: baca struktur tabel yang sudah ada</span></div>
+    <div class="tip-box"><div class="lab">Info</div>Nama Resource harus sama dengan nama Model-nya (Category, Product, Slider, Cart). Perintah yang sama diulang untuk ketiga resource lainnya.</div>
+    <h3 class="sub">Category</h3>
+    <p><b>Form:</b> FileUpload untuk <i>image</i>, TextInput untuk <i>name</i> (slug dibuat otomatis lewat boot()). <b>Table:</b> ImageColumn (dibuat bulat/circular) dan TextColumn name (bisa dicari/searchable).</p>
+    <h3 class="sub">Product</h3>
+    <p><b>Form:</b> FileUpload <i>image</i>, TextInput <i>title</i>, lalu di dalam sebuah Grid: Select <i>category_id</i> (memanggil relasi category, menampilkan kolom name), TextInput <i>price</i>, TextInput <i>weight</i>, dan RichEditor untuk <i>description</i> (editor teks lengkap dengan format bold/italic/list). <b>Table:</b> ImageColumn (circular), TextColumn title (searchable), TextColumn category.name (searchable), TextColumn price (diformat otomatis jadi Rupiah), TextColumn description (dibatasi 50 kata karena isinya HTML).</p>
+    <h3 class="sub">Slider</h3>
+    <p><b>Form:</b> FileUpload <i>image</i> dan TextInput <i>link</i> (tujuan saat banner diklik). <b>Table:</b> ImageColumn dan TextColumn link.</p>
+    <h3 class="sub">Cart — resource khusus pemantauan</h3>
+    <p>Berbeda dari 3 resource di atas, Cart <b>tidak dipakai untuk create manual</b> — isi keranjang dibuat otomatis oleh aksi pelanggan di aplikasi Flutter. Fitur "New Cart" dimatikan lewat method <b>canCreate()</b> yang di-return <i>false</i>, sehingga hanya tersisa halaman index untuk memantau.</p>
+    <p><b>Table Cart</b> menampilkan 4 column: TextColumn product.title (searchable), TextColumn customer.name (searchable), TextColumn qty, dan TextColumn total — total ini dihitung otomatis dari qty dikali price memakai fungsi getStateUsing, lalu diformat ke Rupiah dengan fungsi money(locale: 'id').</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">Grouping menu</div><div class="ms">Category, Product &amp; Slider dikelompokkan ke grup sidebar "Master Data". Cart masuk grup "Carts &amp; Orders".</div></div>
+      <div class="mini-card"><div class="mt">Icon &amp; urutan</div><div class="ms">Setiap Resource bisa diatur icon Heroicons-nya lewat $navigationIcon, dan urutan tampil di sidebar lewat $navigationSort.</div></div>
+    </div>
+    <div class="tip-box"><div class="lab">Redirect setelah simpan</div>Secara default, setelah create/edit Filament akan mengarahkan ke halaman edit data itu lagi. Untuk Category, Product, dan Slider, kita ubah agar setelah simpan langsung kembali ke halaman daftar (index) — lebih nyaman untuk alur kerja admin toko.</div>
+    <div class="tip-box"><div class="lab">Checklist Praktik</div><ul class="checklist">
+      <li>Resource Category, Product, Slider, dan Cart berhasil dibuat</li>
+      <li>Form Category &amp; Product bisa dipakai untuk menambah data baru (termasuk upload gambar)</li>
+      <li>Tabel daftar data menampilkan gambar, nama/judul, dan harga dengan format Rupiah</li>
+      <li>Tombol "New Cart" sudah hilang (canCreate() dimatikan)</li>
+      <li>Menu di sidebar sudah dikelompokkan &amp; icon-nya sudah sesuai</li>
+    </ul></div>
+  `
+},
+{
+  title:"Transactions",
+  goal:"Mengelola data transaksi/pesanan pelanggan lengkap dengan rincian item dan info pengiriman lewat dashboard admin.",
+  body:`
+    <p>Data transaksi <b>dibuat otomatis</b> saat pelanggan checkout di aplikasi — sama seperti Cart, admin tidak menambahkan transaksi secara manual, sehingga fitur create juga dimatikan lewat canCreate().</p>
+    <div class="analogy"><div class="lab">Analogi Papan Status Kurir</div>Seperti papan status di kantor ekspedisi: "Diproses → Dikemas → Dikirim → Selesai". Admin tinggal memantau &amp; memperbarui status sesuai kondisi pesanan sebenarnya.</div>
+    <h3 class="sub">Menampilkan tabel Transactions</h3>
+    <p>Tabel daftar transaksi menampilkan 5 column: TextColumn invoice (searchable), TextColumn customer.name (searchable), TextColumn total (diformat Rupiah), TextColumn status — ditampilkan sebagai <b>badge</b> berwarna (misalnya kuning untuk "pending"), dan TextColumn created_at. Aksi edit dan hapus data (bulk delete) juga dimatikan di sini karena statusnya seharusnya berubah otomatis lewat proses pembayaran, bukan diedit manual oleh admin.</p>
+    <h3 class="sub">Halaman Detail Transaction</h3>
+    <p>Selain halaman daftar, dibuat juga <b>Page khusus "View Transaction"</b> yang didaftarkan lewat method getPages(), sehingga muncul saat satu baris transaksi diklik. Halaman ini menampilkan beberapa blok info sekaligus:</p>
+    <ol class="steps-list">
+      <li>Detail transaksi: invoice, status, dan tanggal dibuat.</li>
+      <li>Data pelanggan pemesan.</li>
+      <li>Data pengiriman / kurir yang dipakai.</li>
+      <li>Daftar item yang dibeli — karena bisa lebih dari satu item, dipakai component <b>RepeatableEntry</b> yang melakukan perulangan data dari relasi transactionDetails().</li>
+      <li>Grand total: penjumlahan total semua item ditambah biaya ongkos kirim.</li>
+    </ol>
+    <div class="tip-box"><div class="lab">Catatan</div>Halaman detail ini baru terlihat isinya setelah ada data pesanan sungguhan di database — jadi wajar kalau masih kosong sebelum ada transaksi yang berhasil dibuat lewat proses checkout di topik RESTful API.</div>
+  `
+},
+{
+  title:"Rating and Reviews",
+  goal:"Menampilkan dan mengelola penilaian pelanggan (tabel ratings) terhadap menu yang sudah dibeli.",
+  body:`
+    <p>Setelah pesanan selesai, pelanggan bisa memberi <b>rating</b> dan ulasan pada menu yang dibeli lewat aplikasi Flutter. Data ini tersimpan di tabel <b>ratings</b>, yang berelasi <b>belongsTo</b> ke Product dan ke Customer (sesuai 2 dari 10 relasi di topik pertama). Sama seperti Cart dan Transaction, Resource Rating hanya dipakai untuk halaman index (data dibuat otomatis dari sisi pelanggan, bukan diketik admin).</p>
+    <div class="codebox">
+<span class="c1">// di dalam Model Product</span><br>
+public function ratings() {<br>
+&nbsp;&nbsp;return $this->hasMany(Rating::class);<br>
+}
+    </div>
+    <p>Tabelnya menampilkan 5 column: TextColumn customer.name (searchable), TextColumn product.title (searchable), TextColumn rating, TextColumn review, dan TextColumn created_at.</p>
+    <div class="tip-box"><div class="lab">Kenapa rating penting?</div>Rating membantu calon pembeli lain percaya pada kualitas menu, sekaligus jadi masukan bagi pemilik Food Store untuk memperbaiki rasa atau layanan. Di dashboard admin, Resource Rating berguna untuk memantau ulasan yang masuk — misalnya untuk moderasi bila ada ulasan berisi kata tidak pantas.</div>
+  `
+},
+{
+  title:"Customer (Resource &amp; Menampilkan Data)",
+  goal:"Menampilkan data pelanggan Food Store yang sudah mendaftar lewat aplikasi Flutter, agar bisa dipantau dari dashboard admin.",
+  body:`
+    <p>Tabel <b>customers</b> berbeda dari tabel <b>users</b>. Customer adalah pelanggan yang mendaftar sendiri lewat aplikasi Flutter (fitur Register), sedangkan users adalah admin/staf yang login ke dashboard. Karena data customer dibuat sendiri oleh pelanggan lewat proses register di REST API, Resource Customer di Filament bersifat <b>read-only</b> — fitur create dimatikan lewat method <b>canCreate()</b>.</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">Data yang ditampilkan</div><div class="ms">TextColumn name (searchable), TextColumn email (searchable), dan TextColumn created_at.</div></div>
+      <div class="mini-card"><div class="mt">Aksi yang diizinkan</div><div class="ms">Lihat detail saja — bukan create manual, karena akun dibuat sendiri oleh pelanggan lewat aplikasi.</div></div>
+    </div>
+    <div class="tip-box"><div class="lab">Tips Filament</div>Pola canCreate() ini sama dipakai berulang di Food Store: untuk Resource Cart, Transaction, Rating, dan Customer — semuanya adalah data yang dibuat otomatis dari aksi pelanggan, bukan diketik manual oleh admin.</div>
+  `
+},
+{
+  title:"CRUD Users",
+  goal:"Mengelola akun staf/admin internal (tabel bawaan users) yang boleh login ke dashboard Filament.",
+  body:`
+    <p>Tabel <b>users</b> di sini adalah tabel <b>bawaan default Laravel</b> — tidak perlu dibuat model/migration baru seperti 9 tabel lainnya. Tabel ini dipakai khusus untuk akun internal (admin, staf dapur, staf CS) yang boleh mengakses dashboard Filament, terpisah total dari tabel customers milik pelanggan aplikasi.</p>
+    <div class="codebox">php artisan make:filament-resource User --generate</div>
+    <h3 class="sub">Form User</h3>
+    <p>Form-nya berisi 3 input: TextInput <i>name</i>, TextInput <i>email</i> (dengan aturan unique supaya tidak ada email kembar), dan TextInput <i>password</i> — dibuat opsional, artinya kalau dikosongkan saat edit, password lama tidak berubah, tapi kalau diisi maka otomatis di-hash memakai bcrypt sebelum disimpan.</p>
+    <h3 class="sub">Table Users</h3>
+    <p>Menampilkan 3 column: TextColumn name (searchable), TextColumn email (searchable), TextColumn created_at.</p>
+    <p>Lewat Resource ini, pemilik Food Store bisa menambah staf baru, mengatur namanya, mengubah password, atau menonaktifkan akun staf yang sudah tidak bekerja lagi.</p>
+  `
+},
+{
+  title:"Dashboard",
+  goal:"Membuat widget ringkasan data transaksi berupa grafik/chart di halaman utama dashboard admin.",
+  body:`
+    <div class="analogy"><div class="lab">Analogi Dashboard Mobil</div>Speedometer dan indikator bensin memberi info penting sekali lihat, tanpa harus membongkar mesin. Widget dashboard bekerja dengan cara yang sama untuk kondisi penjualan Food Store.</div>
+    <p>Food Store membuat <b>Widget Chart Data Transaction</b> — grafik tren transaksi 30 hari terakhir, dibangun menggunakan bantuan library <b>Laravel Trend</b> untuk mempermudah query yang bersifat laporan (report) tanpa perlu menulis query SQL manual yang rumit.</p>
+    <h3 class="sub">Langkah pembuatan</h3>
+    <div class="codebox">
+composer require flowframe/laravel-trend <span class="c1">// install library Trend</span><br>
+php artisan make:filament-widget TransactionChart --chart <span class="c1">// pilih panel [admin], lalu pilih Line chart</span>
+    </div>
+    <p>Perintah di atas menghasilkan file <b>app/Filament/Widgets/TransactionChart.php</b>. Di dalamnya kita import library Trend dan Model Transaction, mengubah judul ($heading) menjadi "Transactions (30 Days)", mengatur $columnSpan menjadi 'full' supaya lebar widget 100%, lalu di dalam method getData() kita memanggil Trend::model(Transaction::class) dengan status success dan rentang tanggal awal-akhir bulan, kemudian di-return sebagai data untuk chart garis (line chart).</p>
+    <p>Widget ini otomatis terdaftar di halaman utama panel admin, sehingga begitu admin login, grafik penjualan langsung terlihat tanpa harus membuka menu lain.</p>
+  `
+},
+{
+  title:"Instalasi JWT (JSON Web Token)",
+  goal:"Menyiapkan sistem token JWT khusus untuk Customer agar pelanggan bisa login dengan aman lewat REST API — inilah yang nanti dipakai aplikasi Flutter.",
+  body:`
+    <div class="analogy"><div class="lab">Analogi Gelang Tangan Taman Hiburan</div>Saat masuk taman hiburan, kamu dikasih gelang. Setiap mau naik wahana, petugas cukup lihat gelangmu — tanpa perlu tanya identitas berulang kali. JWT Token bekerja seperti gelang digital ini: sekali login, token itu disertakan di setiap permintaan berikutnya sebagai bukti bahwa kamu sudah "check-in".</div>
+    <p>JWT (JSON Web Token) adalah standar terbuka (RFC 7519) untuk mengirim informasi secara aman antar pihak dalam bentuk JSON yang ditandatangani secara digital, sehingga bisa diverifikasi dan dipercaya keasliannya.</p>
+    <h3 class="sub">Kapan JWT dipakai?</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">Authentication</div><div class="ms">Setelah login &amp; dapat token, setiap request berikutnya menyertakan token itu untuk mengakses data yang dilindungi.</div></div>
+      <div class="mini-card"><div class="mt">Pertukaran Informasi</div><div class="ms">Karena ditandatangani secara digital, penerima bisa memastikan siapa sebenarnya pengirim data tersebut.</div></div>
+    </div>
+    <h3 class="sub">Struktur JWT: 3 bagian dipisah titik (.)</h3>
+    <div class="flow">
+      <div class="fs">Header — jenis token &amp; algoritma tanda tangan (misalnya HMAC SHA256)</div>
+      <div class="fs">Payload — data/claim, misalnya id dan nama pelanggan (jangan pernah isi data sensitif seperti password!)</div>
+      <div class="fs hi">Signature — kode verifikasi dari Header + Payload + secret key, untuk memastikan isinya tidak diubah orang lain</div>
+    </div>
+    <p>Ketiga bagian itu kemudian digabung menjadi satu deretan karakter acak yang panjang — itulah token JWT yang kita kirim di setiap request.</p>
+    
+    <div class="diagram-wrap">
+    <svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="20" width="240" height="110" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+      <text x="150" y="46" text-anchor="middle" font-weight="700" font-size="13" fill="#7A5309" font-family="var(--font-display)">HEADER</text>
+      <text x="150" y="72" text-anchor="middle" font-size="10.5" fill="var(--text)" font-family="ui-monospace,monospace">"alg": "HS256",</text>
+      <text x="150" y="88" text-anchor="middle" font-size="10.5" fill="var(--text)" font-family="ui-monospace,monospace">"typ": "JWT"</text>
+      <text x="150" y="112" text-anchor="middle" font-size="9.5" fill="var(--text-soft)">jenis token &amp; algoritma</text>
+      <text x="290" y="90" text-anchor="middle" font-size="26" font-weight="800" fill="var(--text-soft)">.</text>
+      <rect x="330" y="20" width="240" height="110" rx="10" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+      <text x="450" y="46" text-anchor="middle" font-weight="700" font-size="13" fill="#0E5850" font-family="var(--font-display)">PAYLOAD</text>
+      <text x="450" y="72" text-anchor="middle" font-size="10.5" fill="var(--text)" font-family="ui-monospace,monospace">"id": 12,</text>
+      <text x="450" y="88" text-anchor="middle" font-size="10.5" fill="var(--text)" font-family="ui-monospace,monospace">"name": "Rina"</text>
+      <text x="450" y="112" text-anchor="middle" font-size="9.5" fill="var(--text-soft)">data/claim (jangan simpan password!)</text>
+      <text x="590" y="90" text-anchor="middle" font-size="26" font-weight="800" fill="var(--text-soft)">.</text>
+      <rect x="630" y="20" width="240" height="110" rx="10" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/>
+      <text x="750" y="46" text-anchor="middle" font-weight="700" font-size="13" fill="#8A2E3B" font-family="var(--font-display)">SIGNATURE</text>
+      <text x="750" y="72" text-anchor="middle" font-size="9.5" fill="var(--text)" font-family="ui-monospace,monospace">HMACSHA256(</text>
+      <text x="750" y="88" text-anchor="middle" font-size="9.5" fill="var(--text)" font-family="ui-monospace,monospace">header.payload, secret)</text>
+      <text x="750" y="112" text-anchor="middle" font-size="9.5" fill="var(--text-soft)">kode verifikasi keaslian</text>
+      <line x1="450" y1="140" x2="450" y2="180" stroke="var(--navy)" stroke-width="2" marker-end="url(#arrowjwt)"/>
+      <defs>
+        <marker id="arrowjwt" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="var(--navy)"/>
+        </marker>
+      </defs>
+      <text x="470" y="165" font-size="10.5" fill="var(--text-soft)">digabung jadi satu token</text>
+      <rect x="60" y="190" width="780" height="60" rx="10" fill="var(--navy-soft)" stroke="var(--navy)" stroke-width="1.5"/>
+      <text x="450" y="215" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="var(--amber)">eyJhbGciOiJIUzI1NiJ9</text>
+      <text x="450" y="215" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="var(--text)"> </text>
+      <text x="450" y="233" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace"><tspan fill="var(--amber)">eyJhbGciOiJIUzI1NiJ9</tspan><tspan fill="var(--text-soft)">.</tspan><tspan fill="#0E8F82">eyJpZCI6MTIsIm5hbWUiOiJSaW5hIn0</tspan><tspan fill="var(--text-soft)">.</tspan><tspan fill="var(--rose)">SflKxwRJSMeKKF2QT4fw</tspan></text>
+    </svg>
+    </div>
+    <p class="diagram-caption">Tiga bagian JWT (Header, Payload, Signature) digabung dengan tanda titik menjadi satu token panjang yang dikirim di header Authorization.</p>
+
+    <h3 class="sub">Langkah instalasi &amp; konfigurasi</h3>
+    <ol class="steps-list">
+      <li>Install package <b>tymon/jwt-auth</b> lewat Composer.</li>
+      <li>Publish file konfigurasinya sampai muncul <b>config/jwt.php</b>.</li>
+      <li>Generate secret key JWT dengan <b>php artisan jwt:secret</b> (otomatis tersimpan sebagai JWT_SECRET di .env).</li>
+      <li>Update <b>config/auth.php</b>: tambah guard baru bernama <b>api</b> dengan driver <b>jwt</b> dan provider <b>customers</b>, lalu tambah provider baru <b>customers</b> yang model-nya diarahkan ke <b>App\Models\Customer</b>.</li>
+      <li>Update Model <b>Customer</b>: implements <b>JWTSubject</b>, tambah method <b>getJWTIdentifier()</b> &amp; <b>getJWTCustomClaims()</b>, dan properti <b>$hidden = ['password']</b> agar password tidak ikut tampil di response.</li>
+    </ol>
+    <div class="tip-box"><div class="lab">Kenapa hanya Customer, bukan User juga?</div>Di Food Store, JWT khusus dipakai untuk otentikasi pelanggan lewat REST API (dipakai aplikasi Flutter). Admin/staf (tabel users) tetap login lewat sistem Session bawaan Filament di /admin.</div>
+    <div class="tip-box"><div class="lab">Checklist Praktik</div><ul class="checklist">
+      <li>Package tymon/jwt-auth berhasil terpasang</li>
+      <li>config/jwt.php sudah muncul &amp; JWT_SECRET sudah ada di .env</li>
+      <li>Guard api &amp; provider customers sudah ditambahkan di config/auth.php</li>
+      <li>Model Customer sudah implements JWTSubject &amp; punya method getJWTIdentifier() serta getJWTCustomClaims()</li>
+      <li>$hidden = ['password'] sudah ditambahkan supaya password tidak bocor di response</li>
+    </ul></div>
+  `
+},
+{
+  title:"RESTful API — Customer",
+  goal:"Membuat endpoint-endpoint yang berhubungan langsung dengan akun pelanggan (register, login, profil, pesanan, rating, keranjang) yang dilindungi JWT Token, disimpan di folder Controllers/Api/Customer.",
+  body:`
+    <p>Semua endpoint di topik ini (kecuali Register &amp; Login) dijaga oleh <b>Middleware auth:api</b> — seperti satpam yang memeriksa gelang (token) sebelum mengizinkan masuk. Caranya, sertakan header <b>Authorization: Bearer &lt;token&gt;</b> di setiap request, dengan token yang didapat dari proses login.</p>
+    <h3 class="sub">1. Register</h3>
+    <p><b>POST /api/customer/register</b> — mengirim data lewat form-data. Sebelum disimpan, Laravel memvalidasi data itu memakai Facade <b>Validator</b> dengan aturan berikut:</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">name</div><div class="ms">required — wajib diisi.</div></div>
+      <div class="mini-card"><div class="mt">email</div><div class="ms">required, format email valid, dan unique:customers — tidak boleh sama dengan email yang sudah terdaftar.</div></div>
+      <div class="mini-card"><div class="mt">password</div><div class="ms">required, min:8 karakter, dan confirmed — artinya wajib mengirim juga field password_confirmation dengan isi yang sama persis.</div></div>
+    </div>
+    <p>Kalau ada aturan yang tidak terpenuhi, server membalas error validasi dengan status code <b>422</b>. Kalau semua valid, Laravel membuat data customer baru: jika berhasil disimpan, dibalas status <b>201</b> beserta data customer yang baru dibuat; kalau karena suatu sebab gagal disimpan, dibalas status <b>409</b> dengan informasi success bernilai false.</p>
+    <h3 class="sub">2. Login</h3>
+    <p><b>POST /api/customer/login</b> — mengirim email &amp; password, keduanya wajib diisi (required). Setelah validasi lolos, Laravel mencoba proses <i>attempt</i> ke guard api memakai kredensial tersebut. Kalau email/password salah, server membalas JSON berisi pesan "Email atau Password Anda salah". Kalau berhasil, server membalas data customer sekaligus <b>token JWT</b> yang dipakai untuk semua request berikutnya.</p>
+    <h3 class="sub">3. Logout</h3>
+    <p>Sebelum membuat endpoint-nya, tambahkan dulu pengaturan blacklist di file <b>.env</b> supaya token yang sudah logout benar-benar tidak bisa dipakai lagi (bukan cuma dianggap logout di sisi aplikasi):</p>
+    <div class="codebox">JWT_BLACKLIST_GRACE_PERIOD=0 <span class="c1">// sesuaikan nama variabel dengan config/jwt.php di project masing-masing</span></div>
+    <p><b>POST /api/customer/logout</b> (header Authorization wajib) — mengambil token yang sedang aktif lalu meng-invalidate-nya (dimasukkan ke blacklist), sehingga token itu tidak bisa dipakai lagi setelah logout. Controller ini juga menangkap 3 kemungkinan error token secara terpisah supaya pesannya lebih jelas: <b>TokenExpiredException</b> (token sudah kedaluwarsa), <b>TokenInvalidException</b> (token tidak valid/rusak), dan <b>JWTException</b> (token tidak ditemukan di request).</p>
+    <h3 class="sub">4. My Orders</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">GET /api/customer/my-orders</div><div class="ms">Menampilkan daftar transaksi milik customer yang sedang login (dicari berdasarkan customer_id dari token).</div></div>
+      <div class="mini-card"><div class="mt">GET /api/customer/my-orders/{snap_token}</div><div class="ms">Menampilkan detail satu transaksi berdasarkan snap_token, lengkap dengan relasi transactionDetails dan shipping.</div></div>
+    </div>
+    <h3 class="sub">5. My Profile</h3>
+    <p><b>GET /api/customer/profile</b> — melihat data profil sendiri. <b>POST /api/customer/profile</b> — update data profil: nama &amp; email divalidasi ulang, foto (jika dikirim) menggantikan foto lama, dan password baru (jika diisi) otomatis di-hash sebelum disimpan.</p>
+    <h3 class="sub">6. Rating</h3>
+    <p><b>POST /api/customer/ratings</b> — mengirim penilaian untuk menu yang sudah dibeli, dengan mengirim transaction_detail_id (item pesanan yang mau dinilai), product_id, rating, dan review. Sebelum insert, controller mengecek dulu apakah rating untuk transaction_detail_id itu sudah pernah dibuat; kalau sudah ada, dibalas pesan "Anda sudah pernah memberikan rating untuk produk ini", kalau belum, data baru disimpan.</p>
+    <h3 class="sub">7. Carts, Cek Ongkos Kirim &amp; Checkout</h3>
+    <div class="tip-box"><div class="lab">Catatan URL</div>Tiga fitur di bawah ini (Carts, Cek Ongkir, Checkout) secara URL memang didaftarkan dalam grup <b>/api/public/...</b> di file routes/api.php, mengikuti folder Controllers/Api/Public tempat controller-nya berada. Tapi jangan salah kira "public" berarti bebas akses — ketiganya tetap dilindungi middleware <b>auth:api</b>, jadi pelanggan tetap wajib mengirim token JWT yang valid.</div>
+    <p><b>Carts</b> — 5 endpoint untuk mengelola keranjang belanja customer yang sedang login:</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">GET /api/public/carts</div><div class="ms">List isi keranjang, sekaligus menghitung total berat &amp; total harga.</div></div>
+      <div class="mini-card"><div class="mt">POST /api/public/carts</div><div class="ms">Tambah item ke keranjang. Kalau produknya sudah ada, qty di-update, bukan bikin baris baru.</div></div>
+      <div class="mini-card"><div class="mt">POST /api/public/carts/increment</div><div class="ms">Menambah qty satu item cart.</div></div>
+      <div class="mini-card"><div class="mt">POST /api/public/carts/decrement</div><div class="ms">Mengurangi qty satu item cart.</div></div>
+      <div class="mini-card"><div class="mt">DELETE /api/public/carts/{id}</div><div class="ms">Menghapus satu item dari keranjang.</div></div>
+    </div>
+    <p><b>Cek Ongkos Kirim</b> — memanfaatkan API Key RajaOngkir yang sudah disiapkan sebelumnya:</p>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">GET /api/public/search-destination?search=...</div><div class="ms">Mencari daftar alamat tujuan pengiriman berdasarkan kata kunci.</div></div>
+      <div class="mini-card"><div class="mt">POST /api/public/check-ongkir</div><div class="ms">Mengirim origin, destination, weight (gram), dan courier, lalu membalas daftar biaya kirim dari tiap ekspedisi.</div></div>
+    </div>
+    <p><b>Checkout</b> — <b>POST /api/public/checkout</b> — proses paling kompleks di Food Store:</p>
+    <ol class="steps-list">
+      <li>Membuat nomor invoice baru, lalu insert data transaksi — termasuk alamat pengiriman lengkap (province_name, city_name, district_name, subdistrict_name, zip_code, full_address) dan total berat (weight) yang didapat dari hasil Cek Ongkos Kirim sebelumnya.</li>
+      <li>Insert data pengiriman (shippings) lewat relasi shipping() dari Transaction — mencatat kurir, layanan, dan biaya kirim yang benar-benar dipilih pelanggan.</li>
+      <li>Memindahkan semua isi cart menjadi transaction_details (menyalin product_id, qty, dan price saat itu), lalu menghapus data cart yang sudah dipindahkan.</li>
+      <li>Menyusun payload (transaction_details, customer_details, item_details) dan mengirimkannya ke Midtrans untuk mendapatkan SNAP_TOKEN. Total akhir yang dikirim = total harga semua item + shipping_cost.</li>
+      <li>Menyimpan SNAP_TOKEN itu ke data transaksi, lalu membalasnya ke aplikasi Flutter untuk membuka halaman pembayaran Snap Pay.</li>
+    </ol>
+    <div class="analogy"><div class="lab">Analogi Transfer ATM</div>Semua langkah checkout dibungkus dalam sebuah <b>Database Transaction</b>. Bayangkan proses transfer di ATM: uang tidak boleh "hilang" di tengah jalan kalau tiba-tiba mati listrik. Kalau salah satu langkah gagal, semua perubahan dibatalkan (rollback); kalau semua berhasil, baru benar-benar disimpan permanen (commit).</div>
+    <div class="tip-box"><div class="lab">Tips uji coba dengan Postman</div>Untuk endpoint yang butuh token, klik tab <b>Headers</b> lalu tambahkan key <b>Authorization</b> dengan value <b>Bearer &lt;token_hasil_login&gt;</b>. Untuk endpoint yang menerima data (POST), klik tab <b>Body</b>, pilih <b>form-data</b>, lalu isi key &amp; value sesuai field yang dibutuhkan.</div>
+    <div class="tip-box"><div class="lab">Checklist Praktik</div><ul class="checklist">
+      <li>Register &amp; Login berhasil diuji di Postman, token JWT berhasil didapatkan</li>
+      <li>Logout berhasil meng-invalidate token (token lama tidak bisa dipakai lagi)</li>
+      <li>My Orders &amp; My Profile bisa diakses dengan token yang valid</li>
+      <li>Rating berhasil disimpan untuk produk yang sudah dibeli</li>
+      <li>Carts: store, increment, decrement, dan delete berjalan dengan benar</li>
+      <li>Cek Ongkir mengembalikan daftar biaya kirim yang masuk akal</li>
+      <li>Checkout berhasil menghasilkan snap_token baru</li>
+    </ul></div>
+  `
+},
+{
+  title:"RESTful API — Public",
+  goal:"Membuat endpoint-endpoint yang bisa diakses siapa saja tanpa perlu login, disimpan di folder Controllers/Api/Public.",
+  body:`
+    <p>Berbeda dari endpoint yang butuh token, endpoint publik ini terbuka untuk siapa saja — seperti etalase restoran yang bisa dilihat semua orang tanpa harus jadi member dulu.</p>
+    <h3 class="sub">Sliders</h3>
+    <p><b>GET /api/public/sliders</b> — mengambil seluruh data banner promosi untuk ditampilkan di Home Screen aplikasi, tanpa filter apapun.</p>
+    <h3 class="sub">Categories</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">GET /api/public/categories</div><div class="ms">List seluruh kategori, diurutkan sesuai abjad nama kategori.</div></div>
+      <div class="mini-card"><div class="mt">GET /api/public/categories/{slug}</div><div class="ms">Detail satu kategori, sekaligus menampilkan daftar produk yang terkait (eager loading lewat method with).</div></div>
+    </div>
+    <h3 class="sub">Products</h3>
+    <div class="card-grid">
+      <div class="mini-card"><div class="mt">GET /api/public/products</div><div class="ms">List semua produk lengkap dengan relasi category dan rata-rata rating (withAvg). Bisa dicari lewat parameter ?search=nama-menu.</div></div>
+      <div class="mini-card"><div class="mt">GET /api/public/products-populer</div><div class="ms">5 produk paling populer — dihitung dari jumlah rating bernilai 4 ke atas.</div></div>
+      <div class="mini-card"><div class="mt">GET /api/public/products/{slug}</div><div class="ms">Detail satu produk, lengkap dengan category, jumlah rating (withCount), dan rata-rata rating (withAvg).</div></div>
+    </div>
+    <div class="tip-box"><div class="lab">Bonus: Callback Payment Gateway</div>Ada satu endpoint spesial yang juga bersifat terbuka secara akses (tanpa token), yaitu <b>POST /api/public/callback</b>. Endpoint ini dipanggil otomatis oleh server Midtrans (bukan oleh Flutter) untuk mengabarkan status pembayaran terbaru. Laravel akan mencocokkan signature key yang dikirim Midtrans untuk memastikan requestnya asli, mencari transaksi berdasarkan invoice, lalu — kalau status pembayarannya "settlement" — otomatis mengubah status transaksi menjadi "success".</div>
+    <div class="tip-box"><div class="lab">Checklist Praktik</div><ul class="checklist">
+      <li>Sliders, Categories, dan Products bisa diakses tanpa token (public)</li>
+      <li>Detail kategori menampilkan produk-produk terkait</li>
+      <li>Products-populer hanya menampilkan produk dengan rating tinggi</li>
+      <li>Endpoint callback sudah didaftarkan sebagai Notification URL di dashboard Midtrans</li>
+      <li>Status transaksi otomatis berubah jadi success setelah pembayaran sandbox berhasil</li>
+    </ul></div>
+    <div class="tip-box"><div class="lab">Sampai di sini, backend Food Store sudah lengkap!</div>Setelah 15 topik ini selesai, database, dashboard admin, dan seluruh REST API sudah siap. Selanjutnya, giliran aplikasi Flutter yang akan menyambungkan diri ke semua endpoint ini — mulai dari menampilkan menu, keranjang, checkout, sampai riwayat pesanan.</div>
+  `
+}
+];
+
+
+/* ============================================================
+   BANGUN SIDEBAR + KONTEN DARI topics
+   ============================================================ */
+const topicQuizzes = [
+[
+  {q:"Apa fungsi utama primary key dalam sebuah tabel?",
+   options:["Menyimpan gambar produk","Menjadi nomor unik yang tidak boleh sama di tiap baris data","Menghitung total harga otomatis","Mengatur tampilan warna tabel","Menghubungkan ke API pihak ketiga"],
+   correct:1, explain:"Primary key (id) berfungsi seperti nomor KTP — unik untuk setiap baris data, tidak boleh ada yang sama."},
+  {q:"Tabel apa yang TIDAK memiliki relasi ke tabel lain dalam skema Food Store?",
+   options:["products","transactions","sliders","carts","ratings"],
+   correct:2, explain:"Sliders (dan users) berdiri sendiri tanpa relasi ke tabel lain dalam skema Food Store."},
+  {q:"Relasi antara tabel transactions dan shippings pada Food Store adalah...",
+   options:["One to Many","Many to Many","Has One","Belongs To Many","Tidak ada relasi"],
+   correct:2, explain:"Satu transaksi hanya memiliki satu data pengiriman, sehingga relasinya Has One."}
+],
+[
+  {q:"Apa fungsi perintah php artisan storage:link?",
+   options:["Menghapus semua file di storage","Menghubungkan folder storage agar bisa diakses lewat folder public","Membuat database baru","Menjalankan migration","Meng-install Filament"],
+   correct:1, explain:"storage:link membuat 'lorong rahasia' yang menghubungkan folder storage ke public agar file upload bisa diakses browser."},
+  {q:"Kenapa file .env tidak boleh diunggah ke repository publik seperti GitHub?",
+   options:["Karena ukurannya terlalu besar","Karena berisi data sensitif seperti koneksi database dan API Key","Karena formatnya tidak didukung GitHub","Karena akan membuat aplikasi menjadi lambat","Karena hanya berisi kode tampilan"],
+   correct:1, explain:".env menyimpan data rahasia seperti DB_PASSWORD dan API Key — kalau bocor, keamanan aplikasi terancam."},
+  {q:"Apa fungsi tools Postman dalam proses pengembangan Food Store?",
+   options:["Membuat desain UI aplikasi Flutter","Menguji coba endpoint RESTful API tanpa perlu aplikasi client jadi dulu","Mengelola database MySQL","Meng-compile kode PHP","Membuat dokumentasi otomatis"],
+   correct:1, explain:"Postman berperan seperti 'pencicip masakan' — menguji API sebelum aplikasi Flutter-nya benar-benar dibuat."}
+],
+[
+  {q:"Apa fungsi utama layanan RajaOngkir pada Food Store?",
+   options:["Memproses pembayaran pelanggan","Menghitung ongkos kirim dari berbagai ekspedisi","Mengelola data pelanggan","Membuat laporan penjualan","Mengirim notifikasi email"],
+   correct:1, explain:"RajaOngkir ibarat kamus ongkos kirim online dari berbagai jasa ekspedisi sekaligus."},
+  {q:"Dimana sebaiknya API Key RajaOngkir disimpan?",
+   options:["Langsung di kode Flutter","Di file .env pada project Laravel","Di database tabel products","Di header setiap gambar","Tidak perlu disimpan"],
+   correct:1, explain:"API Key selalu disimpan di server (Laravel) yang lebih aman, bukan di aplikasi client yang bisa dibongkar."},
+  {q:"Dalam analogi 'API sebagai pelayan restoran', apa peran si pelayan?",
+   options:["Memasak makanan sendiri","Mengantar pesanan ke dapur dan membawa hasilnya kembali","Membayar tagihan pelanggan","Mendesain menu restoran","Menjaga kebersihan dapur"],
+   correct:1, explain:"API bekerja seperti pelayan: menyampaikan permintaan kita ke 'dapur' (server lain) dan membawa hasilnya kembali."}
+],
+[
+  {q:"Apa perbedaan mode Sandbox dan Production di Midtrans?",
+   options:["Sandbox untuk uji coba tanpa transaksi asli, Production untuk transaksi sungguhan","Sandbox hanya untuk luar negeri","Production lebih murah","Sandbox tidak mendukung Snap Pay","Tidak ada perbedaan"],
+   correct:0, explain:"Sandbox = simulasi tanpa uang sungguhan; Production = mode asli yang dipakai setelah aplikasi siap dirilis."},
+  {q:"Apa itu Merchant Backend dalam alur kerja Midtrans?",
+   options:["Server milik Midtrans","Aplikasi Laravel Food Store yang kita bangun sendiri","Aplikasi Flutter di HP pelanggan","Dashboard admin RajaOngkir","Database MySQL"],
+   correct:1, explain:"Merchant Backend adalah sistem milik kita sendiri (Laravel), berbeda dari Snap Backend milik Midtrans."},
+  {q:"Apa yang dimaksud dengan Callback/Webhook pada Midtrans?",
+   options:["Tombol untuk membatalkan pembayaran","Notifikasi otomatis dari Midtrans ke server kita saat status pembayaran berubah","Fitur chat dengan customer service","Halaman login admin","Laporan bulanan penjualan"],
+   correct:1, explain:"Callback adalah notifikasi otomatis (langkah ke-8) yang dikirim Snap Backend ke Merchant Backend."}
+],
+[
+  {q:"Apa fungsi properti $fillable pada sebuah Model?",
+   options:["Mengatur warna tampilan data","Menentukan kolom mana yang boleh diisi lewat mass assignment","Menghapus data otomatis","Membuat relasi ke tabel lain","Mengurutkan data"],
+   correct:1, explain:"$fillable ibarat daftar tamu yang boleh dicatat otomatis — kolom di luar daftar itu akan ditolak saat mass assignment."},
+  {q:"Field apa saja yang sebenarnya ada pada tabel carts di Food Store?",
+   options:["customer_id, product_id, qty","customer_id, product_id, qty, price","product_id, qty, price, discount","customer_id, address, qty","product_id, category_id, qty"],
+   correct:0, explain:"Tabel carts hanya berisi customer_id, product_id, dan qty — harga dihitung dari relasi ke produk, tidak disimpan di cart."},
+  {q:"Relasi antara tabel ratings dan customers termasuk jenis relasi apa?",
+   options:["Has Many","Belongs To","Has One","Many to Many","Tidak ada relasi"],
+   correct:1, explain:"Satu rating dimiliki oleh satu customer, sehingga dari sisi Rating relasinya Belongs To Customer."}
+],
+[
+  {q:"Perintah apa yang digunakan untuk membuat akun admin pertama di Filament?",
+   options:["php artisan make:filament-resource","php artisan make:filament-user","php artisan migrate","php artisan filament:install","composer require filament"],
+   correct:1, explain:"php artisan make:filament-user dipakai untuk membuat akun admin pertama yang bisa login ke /admin."},
+  {q:"Apa manfaat mengaktifkan mode SPA di Filament?",
+   options:["Membuat halaman loading lebih lama","Perpindahan antar halaman terasa instan tanpa reload penuh","Menghapus fitur pencarian","Mengubah warna dashboard","Menonaktifkan login"],
+   correct:1, explain:"Mode SPA (->spa()) membuat navigasi antar halaman admin terasa instan seperti aplikasi single-page."},
+  {q:"Kenapa Filament dianggap mempercepat pembuatan dashboard admin?",
+   options:["Karena tidak butuh database","Karena satu Resource otomatis menghasilkan halaman CRUD lengkap","Karena hanya bisa dipakai untuk satu produk","Karena menggantikan seluruh Laravel","Karena tidak mendukung gambar"],
+   correct:1, explain:"Cukup satu Resource, Filament otomatis membuatkan halaman daftar, form tambah/edit, pencarian, dan filter."}
+],
+[
+  {q:"Kenapa Resource Cart tidak memiliki tombol 'New Cart' untuk create manual?",
+   options:["Karena Filament tidak mendukung tombol create","Karena isi keranjang dibuat otomatis dari aksi pelanggan di aplikasi","Karena Cart tidak punya data","Karena tabel carts belum dibuat","Karena hanya admin yang boleh belanja"],
+   correct:1, explain:"canCreate() di-set false karena data cart selalu berasal dari aksi pelanggan di aplikasi Flutter, bukan input admin."},
+  {q:"Komponen apa yang dipakai di form Product untuk kolom description yang butuh format teks kaya (bold, list, dsb)?",
+   options:["TextInput","FileUpload","RichEditor","Select","Toggle"],
+   correct:2, explain:"RichEditor menyediakan editor teks lengkap dengan format bold/italic/list untuk kolom description."},
+  {q:"Apa fungsi --generate pada perintah make:filament-resource?",
+   options:["Menghapus data lama","Membaca struktur tabel yang sudah ada agar form/table otomatis terisi","Membuat file migration baru","Mengunggah gambar otomatis","Membuat akun admin baru"],
+   correct:1, explain:"--generate membaca kolom yang sudah ada di database sehingga Filament otomatis menyusun form & table dasarnya."}
+],
+[
+  {q:"Kenapa Resource Transaction bersifat read-only (tidak bisa create manual)?",
+   options:["Karena datanya dibuat otomatis lewat proses checkout pelanggan","Karena admin tidak boleh melihat transaksi","Karena Filament belum mendukung transaksi","Karena transaksi tidak penting","Karena butuh koneksi internet khusus"],
+   correct:0, explain:"Transaksi selalu dibuat otomatis lewat proses checkout di REST API, bukan diketik manual oleh admin."},
+  {q:"Komponen apa yang dipakai di halaman View Transaction untuk menampilkan daftar item pesanan yang jumlahnya bisa lebih dari satu?",
+   options:["TextInput","RepeatableEntry","Toggle","Select","FileUpload"],
+   correct:1, explain:"RepeatableEntry melakukan perulangan data dari relasi transactionDetails() untuk menampilkan tiap item."},
+  {q:"Bagaimana status transaksi biasanya ditampilkan di tabel Filament agar mudah dibedakan?",
+   options:["Sebagai angka biasa","Sebagai badge berwarna","Sebagai gambar","Disembunyikan dari tabel","Sebagai tautan/link"],
+   correct:1, explain:"Status ditampilkan sebagai badge berwarna, misalnya kuning untuk 'pending', supaya cepat dikenali."}
+],
+[
+  {q:"Ke tabel apa saja Resource Rating berelasi?",
+   options:["Products & Categories","Products & Customers","Carts & Transactions","Users & Sliders","Shippings & Products"],
+   correct:1, explain:"Rating berelasi belongsTo ke Product dan ke Customer (juga menyimpan transaction_detail_id)."},
+  {q:"Kenapa data pada Resource Rating tidak dibuat manual oleh admin?",
+   options:["Karena rating hanya bisa dibuat oleh sistem otomatis","Karena rating diberikan pelanggan lewat aplikasi setelah membeli produk","Karena rating tidak penting","Karena Filament tidak mendukung angka","Karena rating disimpan di file terpisah"],
+   correct:1, explain:"Rating adalah penilaian yang diberikan pelanggan lewat aplikasi Flutter setelah pesanan selesai."},
+  {q:"Apa manfaat rating & review bagi pemilik Food Store?",
+   options:["Menambah jumlah produk otomatis","Menjadi masukan untuk memperbaiki kualitas menu/layanan","Mengganti kebutuhan foto produk","Menghitung ongkos kirim","Mengatur harga otomatis"],
+   correct:1, explain:"Rating membantu calon pembeli percaya pada kualitas menu, sekaligus jadi masukan perbaikan bagi pemilik toko."}
+],
+[
+  {q:"Apa perbedaan utama tabel customers dan users?",
+   options:["Tidak ada perbedaan","customers untuk pelanggan aplikasi, users untuk admin/staf dashboard","customers untuk admin, users untuk pelanggan","users hanya untuk laporan","customers tidak punya password"],
+   correct:1, explain:"customers = akun pelanggan yang belanja di aplikasi Flutter; users = akun admin/staf yang login ke dashboard Filament."},
+  {q:"Kenapa Resource Customer di Filament bersifat read-only?",
+   options:["Karena data customer dibuat sendiri oleh pelanggan lewat proses register di REST API","Karena Filament tidak mendukung tabel customers","Karena data customer tidak penting","Karena customer tidak punya email","Karena butuh koneksi khusus"],
+   correct:0, explain:"Akun customer dibuat sendiri oleh pelanggan lewat fitur Register di REST API, bukan input manual admin."},
+  {q:"Method apa yang dipakai untuk mematikan fitur create pada sebuah Resource Filament?",
+   options:["canDelete()","canCreate()","canEdit()","canView()","canExport()"],
+   correct:1, explain:"canCreate() yang di-return false akan menyembunyikan tombol create pada Resource tersebut."}
+],
+[
+  {q:"Apakah tabel users perlu dibuat migration baru seperti 9 tabel lainnya?",
+   options:["Ya, wajib dibuat manual","Tidak, karena sudah tersedia bawaan dari Laravel","Ya, tapi hanya migration tanpa model","Tidak, karena tidak dipakai sama sekali","Ya, dua kali lipat jumlah field"],
+   correct:1, explain:"Tabel users adalah tabel bawaan default Laravel, tidak perlu dibuat model/migration baru."},
+  {q:"Apa yang terjadi jika field password pada form User dikosongkan saat proses edit?",
+   options:["Akun otomatis terhapus","Password lama tetap dipakai, tidak berubah","Password menjadi kosong","Terjadi error fatal","Email ikut terhapus"],
+   correct:1, explain:"Password dibuat opsional saat edit — kalau dikosongkan, password lama tetap dipertahankan."},
+  {q:"Fungsi apa yang otomatis mengenkripsi password baru sebelum disimpan?",
+   options:["md5()","base64_encode()","bcrypt","json_encode()","strtoupper()"],
+   correct:2, explain:"Password baru di-hash memakai bcrypt sebelum disimpan ke database, demi keamanan."}
+],
+[
+  {q:"Library apa yang membantu pembuatan grafik/chart data transaksi di Food Store?",
+   options:["Laravel Trend","Laravel Excel","Laravel Passport","Laravel Sanctum","Laravel Cashier"],
+   correct:0, explain:"Laravel Trend (flowframe/laravel-trend) mempermudah query bertipe laporan tanpa SQL manual yang rumit."},
+  {q:"Apa fungsi mengatur $columnSpan menjadi 'full' pada sebuah widget?",
+   options:["Menyembunyikan widget","Membuat lebar widget menjadi 100% (satu baris penuh)","Menghapus widget dari dashboard","Mengubah jenis grafik","Membatasi jumlah data"],
+   correct:1, explain:"$columnSpan = 'full' membuat widget memenuhi lebar layar dashboard, bukan hanya sebagian kolom."},
+  {q:"Perintah apa yang dipakai untuk membuat widget chart baru di Filament?",
+   options:["php artisan make:filament-page","php artisan make:filament-widget --chart","php artisan make:model","php artisan make:chart","php artisan make:filament-resource"],
+   correct:1, explain:"php artisan make:filament-widget --chart membuatkan file widget siap diisi logika Trend untuk grafik."}
+],
+[
+  {q:"Ada berapa bagian utama pada sebuah token JWT?",
+   options:["1","2","3","4","5"],
+   correct:2, explain:"JWT terdiri dari 3 bagian: Header, Payload, dan Signature, dipisahkan tanda titik."},
+  {q:"Apa isi bagian Payload pada JWT?",
+   options:["Algoritma tanda tangan saja","Data/claim seperti id dan nama pengguna","Kode verifikasi keaslian saja","Password pengguna","Struktur tabel database"],
+   correct:1, explain:"Payload berisi data/claim seperti id dan nama — data sensitif seperti password tidak boleh dimasukkan ke sini."},
+  {q:"Kenapa JWT di Food Store hanya dipakai untuk tabel customers, bukan users?",
+   options:["Karena tabel users tidak penting","Karena admin/staf tetap login lewat Session bawaan Filament di /admin","Karena JWT tidak mendukung tabel users","Karena users tidak punya password","Karena JWT hanya untuk aplikasi mobile"],
+   correct:1, explain:"Guard api (JWT) diarahkan ke provider customers; admin tetap pakai sistem Session bawaan Filament."}
+],
+[
+  {q:"Apa saja aturan validasi password saat proses Register?",
+   options:["required saja","required, min:8, dan confirmed","hanya boleh angka","tidak divalidasi sama sekali","required dan unique"],
+   correct:1, explain:"Password wajib diisi (required), minimal 8 karakter (min:8), dan harus dikonfirmasi ulang (confirmed)."},
+  {q:"Header apa yang wajib disertakan saat mengakses endpoint yang dilindungi JWT?",
+   options:["Content-Type saja","Authorization: Bearer <token>","Accept-Language","X-Requested-With","Cache-Control"],
+   correct:1, explain:"Header Authorization dengan format Bearer <token> wajib disertakan agar middleware auth:api meloloskan request."},
+  {q:"Kenapa endpoint Carts, Cek Ongkir, dan Checkout tetap butuh token meskipun URL-nya diawali /api/public/...?",
+   options:["Karena itu hanya penamaan folder controller, tapi tetap dilindungi middleware auth:api","Karena itu kesalahan penulisan developer","Karena token tidak benar-benar diperlukan","Karena endpoint tersebut sebenarnya tidak aktif","Karena hanya admin yang bisa mengaksesnya"],
+   correct:0, explain:"Nama 'public' di URL hanya mengikuti struktur folder controller, aksesnya tetap dijaga middleware auth:api."}
+],
+[
+  {q:"Endpoint mana yang TIDAK memerlukan token karena bersifat terbuka untuk umum?",
+   options:["POST /api/customer/logout","GET /api/public/products","POST /api/customer/ratings","GET /api/customer/my-orders","POST /api/customer/profile"],
+   correct:1, explain:"GET /api/public/products bisa diakses siapa saja tanpa login, seperti etalase toko."},
+  {q:"Bagaimana Food Store menentukan produk masuk kategori 'populer'?",
+   options:["Berdasarkan produk yang paling murah","Berdasarkan jumlah rating bernilai 4 ke atas","Berdasarkan abjad nama produk","Berdasarkan tanggal produk dibuat","Secara acak"],
+   correct:1, explain:"Produk populer dihitung dari jumlah rating yang bernilai 4 ke atas."},
+  {q:"Siapa yang memanggil endpoint POST /api/public/callback?",
+   options:["Aplikasi Flutter pelanggan","Server Midtrans secara otomatis untuk memberi tahu status pembayaran","Admin lewat dashboard Filament","RajaOngkir","Google Play Store"],
+   correct:1, explain:"Endpoint callback dipanggil otomatis oleh server Midtrans, bukan oleh aplikasi Flutter."}
+]
+];
+const contentSteps = topics.map((t,i)=>({...t, localNum:i+1, localTotal:topics.length}));
+const extraSteps = [
+  {id:'step-glossary', label:'Kamus Istilah (Glossary)', group:'REFERENSI', icon:'\ud83d\udcd6'},
+  {id:'step-troubleshoot', label:'Kesalahan Umum & Solusi', group:'REFERENSI', icon:'\ud83d\udee0'},
+  {id:'step-act', label:'Aktivitas: Cocokkan Istilah', group:'LATIHAN & EVALUASI', icon:'\u2605'},
+  {id:'step-quiz', label:'Kuis Evaluasi Akhir', group:'LATIHAN & EVALUASI', icon:'\u2605'},
+  {id:'step-summary', label:'Ringkasan & Tindak Lanjut', group:'LATIHAN & EVALUASI', icon:'\u2713'}
+];
+const totalSteps = contentSteps.length + extraSteps.length;
+let currentIndex = 1;
+const visited = new Set([1]);
+
+const dynamicWrap = document.getElementById('dynamicSections');
+contentSteps.forEach((step, i) => {
+  const n = i + 1;
+  const sec = document.createElement('section');
+  sec.className = 'step';
+  sec.id = 'step-' + n;
+  sec.innerHTML = `
+    <div class="crumb">Topik ${step.localNum} dari ${step.localTotal}</div>
+    <h2><span class="badge">${step.localNum}</span>${step.title}</h2>
+    <div class="goal-box"><b>Tujuan:</b> ${step.goal}</div>
+    ${step.body}
+    <div class="topic-quiz-head"><span class="tqi">\ud83c\udfaf</span><h3>Cek Pemahaman: ${step.title}</h3></div>
+    <div class="topic-quiz-sub">3 soal pilihan ganda untuk menguji pemahamanmu sebelum lanjut ke topik berikutnya.</div>
+    <div class="topic-quiz-container" id="tquiz-${n}"></div>
+  `;
+  dynamicWrap.appendChild(sec);
+  renderMiniQuiz(document.getElementById('tquiz-' + n), topicQuizzes[i], n);
+});
+
+function renderMiniQuiz(container, quizArr, topicN){
+  quizArr.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.innerHTML = `
+      <div class="qnum">Soal ${qi+1} dari ${quizArr.length}</div>
+      <div class="qtext">${item.q}</div>
+      <div class="opts" id="tqopts-${topicN}-${qi}"></div>
+      <div class="qexplain" id="tqexplain-${topicN}-${qi}">${item.explain}</div>
+    `;
+    container.appendChild(card);
+    const optsEl = card.querySelector(`#tqopts-${topicN}-${qi}`);
+    item.options.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => answerMiniQuiz(item, oi, btn, optsEl, topicN, qi));
+      optsEl.appendChild(btn);
+    });
+  });
+}
+
+function answerMiniQuiz(item, oi, btn, optsEl, topicN, qi){
+  if(optsEl.dataset.locked === 'true') return;
+  optsEl.dataset.locked = 'true';
+  const allBtns = optsEl.querySelectorAll('.opt');
+  allBtns.forEach((b, i) => {
+    b.classList.add('locked-opt');
+    if(i === item.correct) b.classList.add('correct-opt');
+    if(i === oi && oi !== item.correct) b.classList.add('wrong-opt');
+  });
+  document.getElementById(`tqexplain-${topicN}-${qi}`).classList.add('show');
+}
+
+const stepNav = document.getElementById('stepNav');
+contentSteps.forEach((step, i) => {
+  const n = i + 1;
+  const a = document.createElement('a');
+  a.href = '#';
+  a.dataset.index = n;
+  a.innerHTML = `<span class="snum">${step.localNum}</span><span>${step.title.replace(/&amp;/g,'&')}</span>`;
+  a.addEventListener('click', (e) => { e.preventDefault(); goToStep(n); });
+  stepNav.appendChild(a);
+});
+let lastExtraGroup = null;
+extraSteps.forEach((step, i) => {
+  if(step.group !== lastExtraGroup){
+    const groupLabel = document.createElement('div');
+    groupLabel.className = 'group-label';
+    groupLabel.textContent = step.group;
+    stepNav.appendChild(groupLabel);
+    lastExtraGroup = step.group;
+  }
+  const n = contentSteps.length + i + 1;
+  const a = document.createElement('a');
+  a.href = '#';
+  a.dataset.index = n;
+  a.innerHTML = `<span class="snum">${step.icon}</span><span>${step.label}</span>`;
+  a.addEventListener('click', (e) => { e.preventDefault(); goToStep(n); });
+  stepNav.appendChild(a);
+});
+
+function stepIdByIndex(n){
+  if(n <= contentSteps.length) return 'step-' + n;
+  return extraSteps[n - contentSteps.length - 1].id;
+}
+
+function updateNavUI(){
+  document.querySelectorAll('nav.steps a').forEach(a => {
+    const n = parseInt(a.dataset.index);
+    a.classList.toggle('active', n === currentIndex);
+    a.classList.toggle('done', visited.has(n) && n !== currentIndex);
+  });
+  document.getElementById('progressText').textContent = `${visited.size} / ${totalSteps}`;
+  document.getElementById('progressFill').style.width = (visited.size / totalSteps * 100) + '%';
+
+  let crumbText;
+  if(currentIndex <= contentSteps.length){
+    const s = contentSteps[currentIndex-1];
+    crumbText = `Topik ${s.localNum} dari ${s.localTotal} — ${s.title.replace(/&amp;/g,'&')}`;
+  } else {
+    crumbText = extraSteps[currentIndex - contentSteps.length - 1].label;
+  }
+  document.getElementById('topbarCrumb').textContent = crumbText;
+  document.getElementById('btnPrev').disabled = currentIndex === 1;
+  document.getElementById('btnNext').textContent = currentIndex === totalSteps ? 'Selesai ✓' : 'Selanjutnya →';
+}
+
+function goToStep(n){
+  if(n < 1 || n > totalSteps) return;
+  document.querySelectorAll('section.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(stepIdByIndex(n)).classList.add('active');
+  currentIndex = n;
+  visited.add(n);
+  updateNavUI();
+  window.scrollTo({top:0, behavior:'smooth'});
+  document.getElementById('sidebarBody').classList.remove('open');
+}
+
+document.getElementById('btnPrev').addEventListener('click', () => goToStep(currentIndex - 1));
+document.getElementById('btnNext').addEventListener('click', () => { if(currentIndex < totalSteps) goToStep(currentIndex + 1); });
+
+document.getElementById('btnStart').addEventListener('click', () => {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  goToStep(1);
+});
+
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  const body = document.getElementById('sidebarBody');
+  body.classList.toggle('open');
+  document.getElementById('toggleIcon').textContent = body.classList.contains('open') ? '▴' : '▾';
+});
+
+/* ============================================================
+   AKTIVITAS INTERAKTIF: MATCHING GAME
+   ============================================================ */
+const matchData = [
+  {id:'migration', term:'Migration', target:'Resep pembuat struktur tabel sebelum tabel sungguhan dibuat'},
+  {id:'eloquent', term:'Eloquent', target:'Bahasa mudah untuk mengambil/menyimpan data dari database'},
+  {id:'resource', term:'Filament Resource', target:'Generator otomatis halaman CRUD di dashboard admin'},
+  {id:'jwt', term:'JWT Token', target:'"Gelang digital" tanda pengenal pelanggan yang sudah login'},
+  {id:'snap', term:'Midtrans Snap', target:'Halaman pembayaran siap pakai dari payment gateway'},
+  {id:'rajaongkir', term:'RajaOngkir', target:'Layanan penyedia data ongkos kirim seluruh Indonesia'},
+  {id:'slug', term:'Slug', target:'Nama menu yang diubah jadi ramah alamat URL'},
+  {id:'shipping', term:'Tabel shippings', target:'Menyimpan info pengiriman untuk satu transaksi (Has One)'},
+  {id:'transaction_detail', term:'Tabel transaction_details', target:'Menyimpan rincian item di dalam satu pesanan'},
+  {id:'middleware', term:'Middleware auth:api', target:'Satpam yang memeriksa token sebelum request diizinkan masuk'}
+];
+let selectedTermId = null;
+let matchScore = 0;
+
+function shuffleArr(arr){
+  const a = [...arr];
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function renderMatchGame(){
+  matchScore = 0;
+  selectedTermId = null;
+  const termsEl = document.getElementById('matchTerms');
+  const targetsEl = document.getElementById('matchTargets');
+  termsEl.innerHTML = '';
+  targetsEl.innerHTML = '';
+
+  matchData.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'chip term';
+    chip.textContent = item.term;
+    chip.dataset.id = item.id;
+    chip.addEventListener('click', () => onTermClick(chip, item.id));
+    termsEl.appendChild(chip);
+  });
+
+  shuffleArr(matchData).forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'chip target';
+    chip.textContent = item.target;
+    chip.dataset.id = item.id;
+    chip.addEventListener('click', () => onTargetClick(chip, item.id));
+    targetsEl.appendChild(chip);
+  });
+  updateMatchStatus();
+}
+
+function onTermClick(chip, id){
+  if(chip.classList.contains('locked')) return;
+  document.querySelectorAll('.chip.term').forEach(c => c.classList.remove('selected'));
+  chip.classList.add('selected');
+  selectedTermId = id;
+}
+
+function onTargetClick(chip, id){
+  if(chip.classList.contains('locked') || !selectedTermId) return;
+  if(selectedTermId === id){
+    chip.classList.remove('shake');
+    chip.classList.add('locked');
+    document.querySelector(`.chip.term[data-id="${selectedTermId}"]`).classList.add('locked');
+    document.querySelector(`.chip.term[data-id="${selectedTermId}"]`).classList.remove('selected');
+    matchScore++;
+    selectedTermId = null;
+  } else {
+    chip.classList.add('shake');
+    setTimeout(() => chip.classList.remove('shake'), 350);
+  }
+  updateMatchStatus();
+}
+
+function updateMatchStatus(){
+  const statusEl = document.getElementById('matchStatus');
+  statusEl.textContent = `Skor: ${matchScore} / ${matchData.length} cocok`;
+  if(matchScore === matchData.length){
+    statusEl.textContent = `🎉 Sempurna! Semua istilah berhasil dicocokkan (${matchData.length}/${matchData.length}).`;
+  }
+}
+document.getElementById('matchReset').addEventListener('click', renderMatchGame);
+renderMatchGame();
+
+/* ============================================================
+   GLOSSARY LIVE SEARCH
+   ============================================================ */
+const glossarySearchInput = document.getElementById('glossarySearch');
+if(glossarySearchInput){
+  glossarySearchInput.addEventListener('input', () => {
+    const q = glossarySearchInput.value.trim().toLowerCase();
+    const items = document.querySelectorAll('.glossary-item');
+    let visibleCount = 0;
+    items.forEach(item => {
+      const term = item.dataset.term || '';
+      const def = item.dataset.def || '';
+      const match = term.includes(q) || def.includes(q);
+      item.classList.toggle('hide', !match);
+      if(match) visibleCount++;
+    });
+    document.getElementById('glossaryEmpty').classList.toggle('show', visibleCount === 0);
+  });
+}
+
+/* ============================================================
+   KUIS EVALUASI AKHIR
+   ============================================================ */
+const quizData = [
+  {
+    q:"Kenapa sebaiknya kita merancang relasi antar tabel dulu di kertas sebelum membuat migration?",
+    options:["Karena Laravel mewajibkannya","Supaya tidak bolak-balik mengubah struktur tabel di tengah jalan","Karena migration tidak bisa diubah sama sekali","Supaya tampilan Filament lebih bagus"],
+    correct:1,
+    explain:"Merancang dulu di kertas/diagram membantu menghindari perubahan struktur tabel berulang kali setelah coding dimulai."
+  },
+  {
+    q:"Apa isi utama dari file .env pada project Laravel?",
+    options:["Kode tampilan halaman","Pengaturan sensitif seperti koneksi database dan API Key","Daftar mahasiswa PPLG","Kumpulan gambar produk"],
+    correct:1,
+    explain:".env menyimpan data sensitif seperti koneksi database, APP_KEY, dan API Key pihak ketiga — karena itu tidak boleh diunggah ke repository publik."
+  },
+  {
+    q:"Kenapa API Key RajaOngkir & Midtrans sebaiknya disimpan di server (Laravel), bukan di aplikasi client?",
+    options:["Karena server tidak mendukung API","Karena aplikasi client bisa dibongkar sehingga kunci bisa dicuri","Karena server lebih lambat memproses data","Karena RajaOngkir hanya menerima permintaan dari komputer"],
+    correct:1,
+    explain:"Aplikasi yang sudah terpasang di perangkat pengguna bisa dibongkar orang lain, sehingga API Key rahasia jauh lebih aman disimpan di server."
+  },
+  {
+    q:"Apa fungsi utama Migration pada Laravel?",
+    options:["Mengubah tampilan halaman admin","Mendefinisikan struktur kolom tabel sebelum tabel sungguhan dibuat","Mengirim notifikasi ke pelanggan","Menghitung ongkos kirim"],
+    correct:1,
+    explain:"Migration adalah cetak biru struktur tabel — dijalankan dengan php artisan migrate untuk membuat tabel sungguhan di database."
+  },
+  {
+    q:"Mengapa Filament dapat mempercepat pembuatan dashboard admin?",
+    options:["Karena tidak memerlukan database","Karena satu file Resource otomatis menghasilkan halaman CRUD lengkap","Karena hanya bisa dipakai untuk satu produk","Karena menggantikan seluruh Laravel"],
+    correct:1,
+    explain:"Cukup membuat satu Resource, Filament otomatis menyediakan halaman daftar, form tambah/edit, pencarian, dan filter."
+  },
+  {
+    q:"Pada Food Store, JWT dipakai untuk otentikasi tabel apa, dan mengapa hanya tabel itu?",
+    options:["Tabel users, karena hanya admin yang penting","Tabel customers, karena pelanggan aplikasi butuh login lewat REST API sedangkan admin cukup pakai Session bawaan Filament","Tabel products, karena produk perlu diverifikasi","Tabel shippings, karena pengiriman butuh keamanan ekstra"],
+    correct:1,
+    explain:"Guard 'api' dengan driver JWT diarahkan ke provider customers. Admin/staf (tabel users) tetap login lewat Session bawaan Filament di /admin, bukan lewat JWT."
+  },
+  {
+    q:"Apa perbedaan utama endpoint RESTful API Public dan Customer?",
+    options:["Public butuh login, Customer tidak","Public bisa diakses siapa saja, Customer wajib JWT Token valid","Keduanya sama saja","Public hanya untuk admin"],
+    correct:1,
+    explain:"Endpoint Public terbuka untuk siapa saja (misal daftar produk), sedangkan endpoint Customer dilindungi Middleware auth:api dan wajib token valid."
+  },
+  {
+    q:"Apa fungsi Middleware auth:api pada rute yang terproteksi?",
+    options:["Mengubah tampilan halaman","Memeriksa apakah request memiliki token valid sebelum diizinkan masuk","Menghitung ongkos kirim","Membuat laporan penjualan"],
+    correct:1,
+    explain:"Middleware auth:api berperan seperti satpam: memeriksa token sebelum request diizinkan mengakses data yang dilindungi."
+  },
+  {
+    q:"Apa hubungan antara tabel transactions dan tabel shippings pada Food Store?",
+    options:["Belongs To — satu shipping punya banyak transaksi","Has One — satu transaksi hanya punya satu info pengiriman","Tidak ada relasi sama sekali","Many to Many lewat tabel perantara"],
+    correct:1,
+    explain:"Relasinya Has One: satu transaksi (misalnya #XYZ01) hanya memiliki satu data pengiriman, misalnya menggunakan jasa 'Go Food'."
+  },
+  {
+    q:"Apa kegunaan slug pada data produk?",
+    options:["Mengubah harga produk otomatis","Mengubah nama produk menjadi format yang ramah alamat URL","Menghitung rating produk","Menyimpan gambar produk"],
+    correct:1,
+    explain:"Slug mengubah nama panjang seperti 'Sepatu Lari Pria' menjadi 'sepatu-lari-pria' agar tampil rapi di alamat website/API."
+  }
+];
+
+const quizContainer = document.getElementById('quizContainer');
+let quizAnswered = 0;
+let quizScore = 0;
+
+quizData.forEach((item, qi) => {
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.innerHTML = `
+    <div class="qnum">Soal ${qi+1} dari ${quizData.length}</div>
+    <div class="qtext">${item.q}</div>
+    <div class="opts" id="opts-${qi}"></div>
+    <div class="qexplain" id="explain-${qi}">${item.explain}</div>
+  `;
+  quizContainer.appendChild(card);
+
+  const optsEl = card.querySelector(`#opts-${qi}`);
+  item.options.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => answerQuiz(qi, oi, btn, optsEl));
+    optsEl.appendChild(btn);
+  });
+});
+
+function answerQuiz(qi, oi, btn, optsEl){
+  if(optsEl.dataset.locked === 'true') return;
+  optsEl.dataset.locked = 'true';
+  const item = quizData[qi];
+  const allBtns = optsEl.querySelectorAll('.opt');
+  allBtns.forEach((b, i) => {
+    b.classList.add('locked-opt');
+    if(i === item.correct) b.classList.add('correct-opt');
+    if(i === oi && oi !== item.correct) b.classList.add('wrong-opt');
+  });
+  document.getElementById(`explain-${qi}`).classList.add('show');
+
+  quizAnswered++;
+  if(oi === item.correct) quizScore++;
+  document.getElementById('quizAnswered').textContent = quizAnswered;
+  document.getElementById('quizScore').textContent = quizScore;
+
+  if(quizAnswered === quizData.length) showQuizResult();
+}
+
+function showQuizResult(){
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+  document.getElementById('resultScoreText').textContent = `${quizScore}/${quizData.length}`;
+  let msg = '';
+  if(quizScore === quizData.length){
+    msg = 'Luar biasa! Kamu memahami seluruh alur backend Laravel & Filament dengan sangat baik.';
+  } else if(quizScore >= quizData.length * 0.6){
+    msg = 'Bagus! Pemahamanmu sudah cukup solid. Coba baca ulang bagian yang masih salah sebelum lanjut ke ringkasan.';
+  } else {
+    msg = 'Belum maksimal — tidak apa-apa! Coba pelajari kembali topik-topik sebelumnya, lalu ulangi kuis ini.';
+  }
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+updateNavUI();
+</script>
+</body>
+</html>
